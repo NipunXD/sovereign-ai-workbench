@@ -88,11 +88,11 @@ export default function LoginPage() {
               <span className="brand-mark flex h-6 w-6 items-center justify-center rounded text-2xs font-bold text-accent-fg">
                 MW
               </span>
-              <span>CSET400C Capstone Project</span>
+              <span>Sovereign AI Workbench</span>
               <span aria-hidden>·</span>
-              <span>CSET400C</span>
+              <span>On-premise</span>
               <span aria-hidden>·</span>
-              <span>Capstone team</span>
+              <span>Air-gapped</span>
             </p>
 
             <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-[2.75rem]">

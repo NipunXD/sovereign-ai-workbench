@@ -1,6 +1,4 @@
-# Viva brief — Sovereign AI Workbench
-
-CSET400C Capstone Project
+# Briefing — Sovereign AI Workbench
 
 Short spoken answers. Everything here is true of the running system.
 

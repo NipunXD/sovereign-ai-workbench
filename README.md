@@ -2,8 +2,8 @@
 
 **An agentic AI workbench for confidential industrial work, running entirely inside the plant.**
 
-CSET400C Capstone Project · Bennett University
-Client: Mangalore Refinery and Petrochemicals Limited (MRPL)
+Built against a refinery's document set: inspection reports, P&IDs, SOPs,
+maintenance logs.
 
 Open-weight models, local inference, no external API calls — not as a
 configuration option, but as a property the system can demonstrate on demand.

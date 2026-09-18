@@ -1,7 +1,6 @@
 """Sovereign On-Premise Agentic AI Workbench.
 
-An air-gapped agentic AI platform for confidential industrial work, built for
-the CSET400C capstone project.
+An air-gapped agentic AI platform for confidential industrial work.
 
 Layering (enforced by import-linter, see the root pyproject.toml):
 
