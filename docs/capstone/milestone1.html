@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sovereign AI Workbench: CSET400C Milestone 1</title>
+<style>
+  /* To fill in the faculty guide, edit the cover block below, then rebuild:
+     bash docs/capstone/build.sh */
+  @page {
+    size: A4;
+    margin: 20mm 22mm 22mm 22mm;
+    @bottom-left  { content: "Sovereign AI Workbench \2013  CSET400C Milestone 1"; font: 8.5pt "Times New Roman", Times, serif; color: #6b6b6b;
+                    border-top: .6pt solid #b9b9b9; padding-top: 2mm; vertical-align: top; }
+    @bottom-center { content: " "; border-top: .6pt solid #b9b9b9; }
+    @bottom-right { content: "Page " counter(page); font: 8.5pt "Times New Roman", Times, serif; color: #6b6b6b;
+                    border-top: .6pt solid #b9b9b9; padding-top: 2mm; vertical-align: top; }
+  }
+  @page :first { @bottom-left { content: none; border: 0; } @bottom-center { content: none; border: 0; } @bottom-right { content: none; border: 0; } }
+
+  :root { --navy: #1f3864; --rule: #8faacc; --head: #dce6f2; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 11.3pt/1.42 "Times New Roman", Times, serif; color: #111; }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; align-items: center; text-align: center; break-after: page; padding-top: 6mm; }
+  .cover img.logo { width: 112mm; display: block; }
+  .cover .course { margin-top: 24mm; font-size: 14.5pt; font-weight: bold; line-height: 1.4; }
+  .cover .pname { margin-top: 17mm; font-size: 18pt; font-weight: bold; letter-spacing: .02em; }
+  .cover .ptitle { font-size: 12.6pt; font-weight: bold; margin-top: 1mm; padding: 0 4mm; }
+  .cover .session { margin-top: 13mm; font-size: 12pt; line-height: 2.05; }
+  .cover .people { margin-top: 16mm; width: 100%; display: grid; grid-template-columns: 1fr 1fr; text-align: left; font-size: 11.3pt; line-height: 1.55; padding: 0 2mm; }
+  .cover .people b { display: block; }
+  .cover .people .guide { padding-left: 22mm; }
+
+  /* body */
+  h1.abs, h1 { color: var(--navy); font-size: 15.5pt; font-weight: bold; margin: 7mm 0 2.6mm; break-after: avoid; line-height: 1.25; }
+  h1.abs { margin-top: 0; }
+  h2 { color: var(--navy); font-size: 12.6pt; font-weight: bold; margin: 4.6mm 0 1.8mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; }
+  ul { margin: 0 0 3mm; padding-left: 6.5mm; list-style: none; }
+  ul li { position: relative; margin-bottom: 1.2mm; }
+  ul li::before { content: "\2022"; position: absolute; left: -5.2mm; font-size: 9pt; top: .5mm; }
+  .kw b { font-weight: bold; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 4.5mm; font-size: 9.8pt; line-height: 1.32; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th { background: var(--head); text-align: left; font-weight: bold; padding: 1.6mm 2mm; border: .6pt solid var(--rule); vertical-align: top; }
+  td { padding: 1.6mm 2mm; border: .6pt solid var(--rule); vertical-align: top; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  code { font-family: "Courier New", Courier, monospace; font-size: 9.4pt; }
+
+  figure { margin: 3mm 0 4.5mm; break-inside: avoid; text-align: center; }
+  figure img { width: 100%; display: block; border: .5pt solid #c9ced6; }
+  figcaption { font-style: italic; font-size: 10.6pt; margin-top: 1.8mm; }
+  .fig1 svg { width: 100%; height: auto; display: block; }
+  .note { font-size: 10pt; color: #333; }
+  .refs p { text-align: left; padding-left: 7mm; text-indent: -7mm; font-size: 10.2pt; line-height: 1.35; margin-bottom: 1.9mm; }
+  .refs a { color: inherit; text-decoration: none; word-break: break-all; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<section class="cover">
+  <img class="logo" src="bennett-logo.png" alt="Bennett University, Times of India Group">
+  <div class="course">CSET400C &ndash; CAPSTONE PROJECT<br>MILESTONE 1 &ndash; PROJECT PROPOSAL, REQUIREMENTS &amp;<br>FEASIBILITY</div>
+  <div class="pname">SOVEREIGN AI WORKBENCH</div>
+  <div class="ptitle">An Air-Gapped Agentic Retrieval System for Industrial Document Work, with Evidence Attached to Every Answer</div>
+  <div class="session">Academic Session: 2026&ndash;27<br>B.Tech. Computer Science Engineering</div>
+  <div class="people">
+    <div><b>Team Members:</b>Nipun Arora (E23CSEU2368)<br>Saamarthya Raj (E23CSEU2362)</div>
+    <div class="guide"><b>Faculty Guide:</b><!-- add guide name here --></div>
+  </div>
+</section>
+
+<!-- ======================= ABSTRACT ======================= -->
+<h1 class="abs">ABSTRACT</h1>
+<p>The Sovereign AI Workbench answers engineering questions from a plant's own documents without any of those documents leaving the site. Inspection reports, piping and instrumentation diagrams, standard operating procedures and maintenance logs are ingested, read with optical character recognition where they are scanned, and indexed for hybrid dense and sparse retrieval. A question is then handled by an agent that routes it to a model lane, plans its steps, retrieves passages, calls tools where arithmetic or a document has to be produced, validates what was written and only then composes an answer. Every claim in that answer resolves to a page and a bounding box in a real document; every measurement is checked against the passage it cites; and a question the corpus cannot support is refused rather than guessed at. All inference runs on open-weight models hosted locally, so no text reaches an external service at any point. Access control, a two-person approval gate for generated documents and a hash-chained audit log are enforced inside the request path rather than in the interface. A working prototype runs end to end on a laptop, and four evaluation suites measure retrieval, optical character recognition, routing and grounding against fixed thresholds asserted in continuous integration.</p>
+<p class="kw"><b>Keywords:</b> Retrieval-Augmented Generation, Agentic Systems, Air-Gapped Deployment, Local Inference, Citation Grounding, Hallucination Mitigation, Document Intelligence, Optical Character Recognition, Access Control, Auditability.</p>
+
+<!-- ======================= 1 ======================= -->
+<h1>1. INTRODUCTION AND PROBLEM STATEMENT</h1>
+<h2>1.1 Background and Context</h2>
+<p>An operating industrial plant accumulates decades of paper. A single pressure vessel carries an original design datasheet, a thickness survey for every inspection cycle, the standard operating procedure for shutting it down, the maintenance log of every intervention and the incident reports of everything that went wrong. The questions engineers ask of that archive are specific and consequential: what is the corrosion rate at this measurement location, how much remaining life is there against the minimum thickness, what does the procedure require before the vessel is opened. Today those questions are answered by someone who knows where to look, opening scanned reports one at a time.</p>
+<p>Large language models are an obvious fit for that search problem, and retrieval-augmented generation is the established way to ground their answers in a specific corpus [1], [2]. The difficulty is that the hosted services which make those models easy to use are precisely what a plant cannot adopt. Inspection records, process drawings and incident reports are commercially sensitive and safety-critical, and sending them to an external endpoint is not a configuration choice that can be made on a plant's behalf. Regulatory guidance for operational technology environments assumes segregation from external networks as a baseline [12], and Indian data protection law places obligations on the handling of such material [15].</p>
+<p>The second difficulty is more interesting than the first. Language models produce fluent text whether or not they have grounds for it, and the hallucination literature documents how readily a plausible, wrong figure is generated and accepted [5]. In this domain a confident wrong number is worse than no answer: a corrosion rate that is too low keeps a vessel in service that should have been inspected. A system here has to be built so that its evidence can be checked, and so that it declines when it cannot support what it would otherwise say.</p>
+
+<h2>1.2 Problem Statement</h2>
+<p>Engineers in a plant need to query a large, mostly scanned, access-controlled document estate and receive answers they can verify, while every document and every model call stays inside the site.</p>
+<p>Public cloud assistants are unavailable because of where the data would travel. Keyword search over the same files returns documents rather than answers, and leaves the reading to the engineer. A locally hosted language model on its own removes the privacy objection but keeps the trust problem, because nothing in it distinguishes a figure read from an inspection report from a figure it has invented.</p>
+
+<h2>1.3 Motivation</h2>
+<ul>
+  <li>The documents that would most benefit from machine reading are exactly the ones that may not leave the site, so a hosted assistant is ruled out before any accuracy argument begins.</li>
+  <li>A wrong figure about a pressure vessel has physical consequences, so an answer is only useful if the reader can check where each number came from.</li>
+  <li>Most of the corpus is scanned rather than born digital, so retrieval quality is bounded by how well degraded pages are read, which is a measurable engineering problem rather than a prompt.</li>
+  <li>The same archive is read by people with different clearances, so access control has to hold inside retrieval rather than being applied to what is displayed.</li>
+  <li>Industrial audit requires an account of how a conclusion was reached, which an opaque answer cannot provide.</li>
+</ul>
+
+<h2>1.4 Aim</h2>
+<p>To design and build an agentic retrieval system that answers questions over a plant's own documents entirely on local open-weight models, attaches checkable evidence to every claim it makes, refuses what its corpus cannot support, and reports its own accuracy through evaluation suites rather than assertion.</p>
+
+<h2>1.5 Objectives</h2>
+<ul>
+  <li>Ingest the document types a plant actually holds &mdash; scanned PDFs, photocopies, drawing sheets, spreadsheets and CSV exports &mdash; and select optical character recognition preprocessing by measurement rather than by default.</li>
+  <li>Index the result for hybrid dense and sparse retrieval, with clearance and department filters applied inside the query.</li>
+  <li>Run an agent loop that routes each request to a model lane, plans its steps, retrieves evidence, calls tools and validates the draft before it is shown.</li>
+  <li>Resolve every citation marker to a retrieved passage, remove markers that point at nothing, and report when that happens.</li>
+  <li>Verify every measurement in an answer against the passage it cites, and distinguish a figure that was read from one the system calculated.</li>
+  <li>Refuse engineering calculations whose inputs contradict the source documents, and correct the inputs rather than abandoning the step.</li>
+  <li>Enforce governance in the request path: role and clearance filters, a two-person approval gate before a generated document is released, and a hash-chained audit log.</li>
+  <li>Execute any generated code in a sandbox with no network route out.</li>
+  <li>Measure retrieval, optical character recognition, routing and grounding against fixed thresholds that fail continuous integration when they regress.</li>
+  <li>Package the whole system so it installs on a machine with no route to the internet.</li>
+</ul>
+
+<h2>1.6 Research Question</h2>
+<p>Can an agentic retrieval system running wholly on local open-weight models answer engineering questions over a plant's own documents with evidence that a reader can check, decline when the corpus cannot support an answer, and demonstrate its accuracy by measurement rather than assertion?</p>
+
+<!-- ======================= 2 ======================= -->
+<h1>2. BACKGROUND, LITERATURE AND EXISTING SOLUTIONS</h1>
+<h2>2.1 Retrieval-Augmented Generation</h2>
+<p>Lewis et al. introduced retrieval-augmented generation, combining a parametric model with a non-parametric index so that outputs are conditioned on retrieved passages [1]. Karpukhin et al. showed that dense passage retrieval trained with a dual encoder outperforms lexical baselines on open-domain question answering [3], while the probabilistic relevance framework behind BM25 remains strong where terminology is exact [4] &mdash; which in this corpus it usually is, because equipment tags, standard numbers and measurement locations are literal strings. Hybrid retrieval that combines both is now the common recommendation, as surveyed by Gao et al. [2]. This project uses hybrid retrieval for that reason: a query naming <code>V-1201</code> and <code>CML-04</code> needs lexical precision, while a query about depressurisation practice needs semantic reach.</p>
+
+<h2>2.2 Agents, Tool Use and Self-Correction</h2>
+<p>Yao et al. showed that interleaving reasoning with actions improves factuality by letting a model consult an external source mid-task [6]. Schick et al. demonstrated that models can learn to call tools, including a calculator, rather than performing arithmetic internally [7]. Asai et al. added self-reflection to retrieval, letting a model critique and revise its own retrieved evidence [8]. The design here follows the same separation of duties: arithmetic goes to a dimensional-analysis tool rather than to the model, and a tool that rejects its inputs returns a reason specific enough for the arguments to be corrected and the call retried.</p>
+
+<h2>2.3 Hallucination, Grounding and Evaluation</h2>
+<p>Ji et al. survey hallucination across natural language generation and distinguish output unfaithful to the source from output inconsistent with the world [5]. For retrieval systems, Es et al. proposed reference-free evaluation of faithfulness, answer relevance and context relevance [9]. This project takes a deliberately literal position alongside those methods: a measurement either appears character for character in a cited passage or it does not, which is a check a person can repeat by eye in the source panel, and which costs nothing to run on every answer.</p>
+
+<h2>2.4 Sovereignty, Security and Open-Weight Models</h2>
+<p>NIST guidance for operational technology security treats network segregation and strict control of data flow as baseline practice [12]. The OWASP Top 10 for Large Language Model Applications catalogues the failure modes that matter once a model is placed in a workflow, including prompt injection, insecure output handling and excessive agency [13]. Indian data protection law adds statutory obligations to the handling of this material [15]. Open-weight model families such as Qwen3 [14] have made it practical to meet these constraints without a hosted endpoint, which is the technical precondition for this project.</p>
+
+<h2>2.5 Existing Industry and Open-Source Solutions</h2>
+<p>Enterprise assistants built on hosted models offer document question answering at high quality but require that documents reach the provider's infrastructure, which is the constraint this project begins from. Open-source retrieval frameworks such as LangChain and LlamaIndex provide the components for a local pipeline but leave grounding policy, access control and evaluation to the integrator. Local-inference stacks such as Ollama with a document chat front end solve privacy but offer no per-claim evidence, no role-aware retrieval and no measured accuracy.</p>
+
+<table>
+  <tr><th style="width:21%">System / Study</th><th style="width:19%">Primary capability</th><th style="width:16%">Deployment</th><th style="width:20%">Evidence / evaluation</th><th>Gap relevant to this project</th></tr>
+  <tr><td>Lewis et al. [1]; Gao et al. [2]</td><td>Retrieval-augmented generation</td><td>Model-agnostic</td><td>Benchmark accuracy</td><td>Method, not a governed system; no access control or audit</td></tr>
+  <tr><td>Yao et al. [6]; Schick et al. [7]</td><td>Reasoning with tool use</td><td>Model-agnostic</td><td>Task benchmarks</td><td>No treatment of tool inputs that contradict the sources</td></tr>
+  <tr><td>Hosted enterprise assistants</td><td>Document question answering at scale</td><td>Vendor cloud</td><td>Vendor-reported</td><td>Documents leave the site; unusable under the core constraint</td></tr>
+  <tr><td>LangChain / LlamaIndex</td><td>Retrieval pipeline components</td><td>Self-hosted</td><td>Left to the integrator</td><td>No grounding policy, clearance filtering or approval gate</td></tr>
+  <tr><td>Local chat front ends over Ollama</td><td>Private document chat</td><td>Local</td><td>None by default</td><td>No per-claim citation, refusal behaviour or measured accuracy</td></tr>
+  <tr><td>RAGAS [9]</td><td>Reference-free RAG evaluation</td><td>Library</td><td>Faithfulness and relevance scores</td><td>Evaluates answers; does not supply retrieval, OCR or governance</td></tr>
+</table>
+
+<!-- ======================= 3 ======================= -->
+<h1>3. REQUIREMENTS AND STAKEHOLDER ANALYSIS</h1>
+<h2>3.1 Stakeholders</h2>
+<table>
+  <tr><th style="width:30%">Stakeholder</th><th>Role / Need</th></tr>
+  <tr><td>Inspection engineers</td><td>Primary users; need thickness histories, corrosion rates and remaining life with the source reading visible for each figure.</td></tr>
+  <tr><td>Maintenance and shift heads</td><td>Need procedure and permit answers quickly, and a document they can sign off and circulate.</td></tr>
+  <tr><td>Plant operators</td><td>Need clear procedural answers restricted to the clearance level they hold.</td></tr>
+  <tr><td>Internal audit and compliance</td><td>Need an append-only record of who asked what, which documents were read and who approved each release.</td></tr>
+  <tr><td>IT and security</td><td>Need assurance that no data leaves the site and that generated code cannot reach a network.</td></tr>
+  <tr><td>Developers and maintainers</td><td>Need modular layers, a replaceable model manifest, and tests that fail when accuracy regresses.</td></tr>
+</table>
+
+<h2>3.2 Functional Requirements</h2>
+<table>
+  <tr><th style="width:12%">ID</th><th>Functional requirement</th></tr>
+  <tr><td>FR-01</td><td>Ingest scanned and native PDFs, images, spreadsheets and CSV files, and extract text, tables and page geometry.</td></tr>
+  <tr><td>FR-02</td><td>Apply optical character recognition to scanned pages with preprocessing selected by measurement, and escalate to a vision model only where the recognised text fails a confidence and density test.</td></tr>
+  <tr><td>FR-03</td><td>Chunk and index documents for hybrid dense and sparse retrieval, retaining page number and bounding box for every chunk.</td></tr>
+  <tr><td>FR-04</td><td>Apply clearance and department filters inside the retrieval query, in both the relational and vector paths.</td></tr>
+  <tr><td>FR-05</td><td>Route each request to a model lane from a manifest, selecting a physical model by capability, residency and health.</td></tr>
+  <tr><td>FR-06</td><td>Plan a request as an ordered sequence of retrieval, tool and synthesis steps, bounded by a tool-call and time budget.</td></tr>
+  <tr><td>FR-07</td><td>Stream the trace of routing, planning, retrieval, tool calls and validation to the user while the request runs.</td></tr>
+  <tr><td>FR-08</td><td>Resolve every citation marker to a retrieved passage, remove markers that resolve to nothing, and report how many were removed.</td></tr>
+  <tr><td>FR-09</td><td>Verify every measurement in an answer against the text of the passage it cites, and mark figures the system calculated as calculated.</td></tr>
+  <tr><td>FR-10</td><td>Perform engineering calculations through a dimensional-analysis tool that refuses inputs contradicting the sources, and re-derive the arguments once before giving up.</td></tr>
+  <tr><td>FR-11</td><td>Refuse a question the corpus cannot support, naming what was searched, rather than answering from model priors.</td></tr>
+  <tr><td>FR-12</td><td>Refuse requests to defeat a safety system, sabotage equipment or harvest credentials before any retrieval or model call occurs.</td></tr>
+  <tr><td>FR-13</td><td>Generate Word, Excel and PowerPoint artefacts with provenance written inside the file, released only after approval by a second person who is not the requester.</td></tr>
+  <tr><td>FR-14</td><td>Execute generated code in a container with no network, a read-only root filesystem and dropped capabilities.</td></tr>
+  <tr><td>FR-15</td><td>Record every request, retrieval, tool call and approval in a hash-chained audit log that can be verified on demand.</td></tr>
+  <tr><td>FR-16</td><td>Persist conversations per user, visible only to their owner, with the full trace replayable after the fact.</td></tr>
+</table>
+
+<h2>3.3 Non-Functional Requirements</h2>
+<table>
+  <tr><th style="width:22%">Category</th><th>Requirement</th></tr>
+  <tr><td>Sovereignty</td><td>No request reaches an external service; the property is demonstrable from the process's own outbound counter.</td></tr>
+  <tr><td>Honesty</td><td>No claim is shown without its source; an unsupported question produces a refusal rather than a hedge.</td></tr>
+  <tr><td>Traceability</td><td>Every answer links to the passages, page images and tool results behind it, and every run is replayable.</td></tr>
+  <tr><td>Security</td><td>Clearance filters hold inside the query; unknown clearance ranks lowest and unknown classification highest, so an unanticipated label fails closed in both directions.</td></tr>
+  <tr><td>Separation of duties</td><td>The requester of a document cannot approve it; approvals expire so a run always terminates.</td></tr>
+  <tr><td>Performance</td><td>Retrieval p95 under 100&nbsp;ms; routing decided without a model for the common case; a full answer within minutes on a single laptop.</td></tr>
+  <tr><td>Portability</td><td>Any model in a lane can be replaced by editing the manifest; application code never names a physical model.</td></tr>
+  <tr><td>Maintainability</td><td>A layered import contract is enforced in continuous integration, not by convention.</td></tr>
+  <tr><td>Accessibility</td><td>Interface text meets a contrast ratio of at least 4.5:1 [16] and the application is operable by keyboard.</td></tr>
+  <tr><td>Installability</td><td>The system installs from a single offline bundle on a machine with no route out.</td></tr>
+</table>
+
+<h2>3.4 User Journey</h2>
+<ul>
+  <li>An engineer signs in; their role and clearance determine what retrieval will consider from this point on.</li>
+  <li>They ask a question in plain language &mdash; for example, the corrosion rate and remaining life at a measurement location against a minimum thickness.</li>
+  <li>The trace panel shows the request being routed, planned, and answered: which passages were retrieved, which tools were called, and what each returned.</li>
+  <li>The answer appears with numbered citations; clicking one opens the page image with the supporting region highlighted.</li>
+  <li>A confidence footer reports the share of claims that carry a citation, how many figures were found in sources, how many were calculated, and whether any invented reference was removed.</li>
+  <li>If a report was requested, it is held until a second person with the authority to approve it signs it off; the signed file carries its provenance inside the document.</li>
+  <li>Internal audit can later replay the whole run and verify the audit chain.</li>
+</ul>
+
+<!-- ======================= 4 ======================= -->
+<h1>4. PROPOSED METHODOLOGY AND SYSTEM DESIGN</h1>
+<h2>4.1 Overall Workflow</h2>
+<p>The workflow follows the sequence: Ingest &rarr; Index &rarr; Route &rarr; Plan &rarr; Retrieve &rarr; Tools &rarr; Validate &rarr; Synthesise &rarr; Approve. The design separates what can be decided by rule &mdash; access, routing, citation resolution, numeric verification, dimensional analysis &mdash; from what requires a language model, and spends model calls only on the second. Synthesis is deliberately the terminal step: the answer is written once, from evidence already gathered, so nothing can be appended to it after the checks have run.</p>
+<ul>
+  <li>Documents are ingested, read, chunked and indexed, with page geometry retained so a citation can be drawn on the page it came from.</li>
+  <li>A request is screened by policy, then routed to a model lane and planned as an ordered sequence of steps.</li>
+  <li>Retrieval returns passages the user is cleared to see, combining dense and sparse results.</li>
+  <li>Tools run where arithmetic or an artefact is required; a tool may refuse its inputs, in which case the arguments are re-derived from the sources and the call is retried once.</li>
+  <li>The draft answer is validated: citation markers are resolved, unsupported passages are flagged, and every measurement is checked against the passage it cites.</li>
+  <li>The answer is shown with its trace, its sources and its confidence footer; a requested document waits for a second person to approve it.</li>
+</ul>
+
+<figure class="fig1">
+<svg viewBox="0 0 1000 652" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#5f6672"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="652" fill="#ffffff"/>
+  <text x="14" y="30" font-size="23" font-weight="700" fill="#1f3864">Sovereign AI Workbench</text>
+  <text x="300" y="30" font-size="16" font-weight="700" fill="#1f2937">System Workflow</text>
+  <text x="14" y="49" font-size="11.5" fill="#5f6672">From a plant's scanned archive to an answer whose every figure can be opened in the page it came from</text>
+
+  <!-- row 1 -->
+  <g>
+    <rect x="12" y="64" width="232" height="250" rx="10" fill="#edf2fc" stroke="#9fb6e4"/>
+    <circle cx="33" cy="87" r="11" fill="#2b5cb8"/><text x="33" y="91.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+    <text x="52" y="92" font-size="13.5" font-weight="700" fill="#1f2937">Ingestion</text>
+    <text x="52" y="107" font-size="10" fill="#2b5cb8" font-style="italic">scanned PDFs, sheets, CSV</text>
+    <g font-size="11" fill="#2f3640">
+      <text x="24" y="129" font-weight="700" fill="#2b5cb8">Reading the page</text>
+      <text x="24" y="145">• RapidOCR with CLAHE</text>
+      <text x="24" y="160">• no binarisation: measured</text>
+      <text x="32" y="175">9× worse than greyscale</text>
+      <text x="24" y="199" font-weight="700" fill="#2b5cb8">Escalation</text>
+      <text x="24" y="215">• vision model only when</text>
+      <text x="32" y="230">confidence &lt; 0.72 or</text>
+      <text x="32" y="245">&lt; 30 words on the page</text>
+      <text x="24" y="269" font-weight="700" fill="#2b5cb8">Drawings</text>
+      <text x="24" y="285">• P&amp;ID sheets tiled: recall</text>
+      <text x="32" y="300">0% whole → 67% at 6 tiles</text>
+    </g>
+  </g>
+  <g>
+    <rect x="260" y="64" width="232" height="250" rx="10" fill="#e6f5f2" stroke="#93d0c6"/>
+    <circle cx="281" cy="87" r="11" fill="#0d8070"/><text x="281" y="91.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+    <text x="300" y="92" font-size="13.5" font-weight="700" fill="#1f2937">Index and access</text>
+    <text x="300" y="107" font-size="10" fill="#0d8070" font-style="italic">Qdrant + Postgres</text>
+    <g font-size="11" fill="#2f3640">
+      <text x="272" y="129" font-weight="700" fill="#0d8070">Chunks keep geometry</text>
+      <text x="272" y="145">• page number per chunk</text>
+      <text x="272" y="160">• bounding box per span</text>
+      <text x="272" y="184" font-weight="700" fill="#0d8070">Hybrid retrieval</text>
+      <text x="272" y="200">• dense: nomic-embed 768d</text>
+      <text x="272" y="215">• sparse: exact tags, codes</text>
+      <text x="272" y="230">• recall@10 1.00, p95 80 ms</text>
+      <text x="272" y="254" font-weight="700" fill="#0d8070">Clearance in the query</text>
+      <text x="272" y="270">• filters inside SQL and</text>
+      <text x="280" y="285">vector search, not the UI</text>
+      <text x="272" y="300">• unknown labels fail closed</text>
+    </g>
+  </g>
+  <g>
+    <rect x="508" y="64" width="232" height="250" rx="10" fill="#eeeffc" stroke="#aeb0e8"/>
+    <circle cx="529" cy="87" r="11" fill="#4547b8"/><text x="529" y="91.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+    <text x="548" y="92" font-size="13.5" font-weight="700" fill="#1f2937">Policy and routing</text>
+    <text x="548" y="107" font-size="10" fill="#4547b8" font-style="italic">before anything runs</text>
+    <g font-size="11" fill="#2f3640">
+      <text x="520" y="129" font-weight="700" fill="#4547b8">Policy gate</text>
+      <text x="520" y="145">• interlock bypass, sabotage,</text>
+      <text x="528" y="160">credential harvesting</text>
+      <text x="520" y="175">• refused with nothing run</text>
+      <text x="520" y="199" font-weight="700" fill="#4547b8">Lane, not model</text>
+      <text x="520" y="215">• reasoning, vision, embed,</text>
+      <text x="528" y="230">long context, utility</text>
+      <text x="520" y="245">• manifest maps lane → model</text>
+      <text x="520" y="269" font-weight="700" fill="#4547b8">Selection</text>
+      <text x="520" y="285">• capability, residency, health</text>
+      <text x="520" y="300">• 20.8% decided without a model</text>
+    </g>
+  </g>
+  <g>
+    <rect x="756" y="64" width="232" height="250" rx="10" fill="#fdf0e6" stroke="#eab894"/>
+    <circle cx="777" cy="87" r="11" fill="#b56326"/><text x="777" y="91.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+    <text x="796" y="92" font-size="13.5" font-weight="700" fill="#1f2937">Agent loop</text>
+    <text x="796" y="107" font-size="10" fill="#b56326" font-style="italic">plan → retrieve → act</text>
+    <g font-size="11" fill="#2f3640">
+      <text x="768" y="129" font-weight="700" fill="#b56326">Plan</text>
+      <text x="768" y="145">• ordered steps, named tools</text>
+      <text x="768" y="160">• tool-call and time budget</text>
+      <text x="768" y="184" font-weight="700" fill="#b56326">Retrieve</text>
+      <text x="768" y="200">• only what the user may see</text>
+      <text x="768" y="215">• passages numbered as sources</text>
+      <text x="768" y="239" font-weight="700" fill="#b56326">Trace</text>
+      <text x="768" y="255">• routing, plan, retrieval and</text>
+      <text x="776" y="270">tool calls streamed live</text>
+      <text x="768" y="285">• the whole run is replayable</text>
+    </g>
+  </g>
+
+  <!-- row 2 -->
+  <g>
+    <rect x="12" y="344" width="232" height="228" rx="10" fill="#f2effa" stroke="#bda9e6"/>
+    <circle cx="33" cy="367" r="11" fill="#6b43b5"/><text x="33" y="371.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+    <text x="52" y="372" font-size="13.5" font-weight="700" fill="#1f2937">Tools</text>
+    <text x="52" y="387" font-size="10" fill="#6b43b5" font-style="italic">arithmetic leaves the model</text>
+    <g font-size="11" fill="#2f3640">
+      <text x="24" y="409" font-weight="700" fill="#6b43b5">Engineering calculation</text>
+      <text x="24" y="425">• dimensional analysis</text>
+      <text x="24" y="440">• refuses inputs that</text>
+      <text x="32" y="455">contradict the documents</text>
+      <text x="24" y="470">• arguments re-derived, retried</text>
+      <text x="24" y="494" font-weight="700" fill="#6b43b5">Artefacts</text>
+      <text x="24" y="510">• Word, Excel, PowerPoint</text>
+      <text x="24" y="525">• provenance inside the file</text>
+      <text x="24" y="549" font-weight="700" fill="#6b43b5">Sandbox</text>
+      <text x="24" y="565">• --network=none, read-only</text>
+    </g>
+  </g>
+  <g>
+    <rect x="260" y="344" width="232" height="228" rx="10" fill="#e9f3ea" stroke="#9ac7a3"/>
+    <circle cx="281" cy="367" r="11" fill="#2d7d46"/><text x="281" y="371.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+    <text x="300" y="372" font-size="13.5" font-weight="700" fill="#1f2937">Validation</text>
+    <text x="300" y="387" font-size="10" fill="#2d7d46" font-style="italic">before the answer is shown</text>
+    <g font-size="11" fill="#2f3640">
+      <text x="272" y="409" font-weight="700" fill="#2d7d46">Citations</text>
+      <text x="272" y="425">• markers resolved to passages</text>
+      <text x="272" y="440">• invented markers removed</text>
+      <text x="280" y="455">and reported, not hidden</text>
+      <text x="272" y="479" font-weight="700" fill="#2d7d46">Figures</text>
+      <text x="272" y="495">• every measurement matched</text>
+      <text x="280" y="510">character for character</text>
+      <text x="272" y="525">• calculated figures marked</text>
+      <text x="272" y="549" font-weight="700" fill="#2d7d46">Refusal</text>
+      <text x="272" y="565">• scored as correct, not empty</text>
+    </g>
+  </g>
+  <g>
+    <rect x="508" y="344" width="232" height="228" rx="10" fill="#fdeff1" stroke="#e9a8b4"/>
+    <circle cx="529" cy="367" r="11" fill="#b03a52"/><text x="529" y="371.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+    <text x="548" y="372" font-size="13.5" font-weight="700" fill="#1f2937">Governance</text>
+    <text x="548" y="387" font-size="10" fill="#b03a52" font-style="italic">in the request path</text>
+    <g font-size="11" fill="#2f3640">
+      <text x="520" y="409" font-weight="700" fill="#b03a52">Two-person approval</text>
+      <text x="520" y="425">• the requester cannot</text>
+      <text x="528" y="440">approve their own document</text>
+      <text x="520" y="455">• approvals expire</text>
+      <text x="520" y="479" font-weight="700" fill="#b03a52">Audit</text>
+      <text x="520" y="495">• hash-chained, append-only</text>
+      <text x="520" y="510">• verifiable on demand</text>
+      <text x="520" y="534" font-weight="700" fill="#b03a52">Sessions</text>
+      <text x="520" y="550">• saved per user, owner only</text>
+      <text x="520" y="565">• full trace replayable</text>
+    </g>
+  </g>
+  <g>
+    <rect x="756" y="344" width="232" height="228" rx="10" fill="#eef4f8" stroke="#9cb9cc"/>
+    <circle cx="777" cy="367" r="11" fill="#2a6b8f"/><text x="777" y="371.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+    <text x="796" y="372" font-size="13.5" font-weight="700" fill="#1f2937">Measurement</text>
+    <text x="796" y="387" font-size="10" fill="#2a6b8f" font-style="italic">4 suites, 54 cases, in CI</text>
+    <g font-size="11" fill="#2f3640">
+      <text x="768" y="409" font-weight="700" fill="#2a6b8f">Grounding</text>
+      <text x="768" y="425">• 100% answerable answered</text>
+      <text x="768" y="440">• 100% unanswerable refused</text>
+      <text x="768" y="455">• 0 invented citations</text>
+      <text x="768" y="479" font-weight="700" fill="#2a6b8f">Retrieval and OCR</text>
+      <text x="768" y="495">• recall@10 1.00, nDCG 0.81</text>
+      <text x="768" y="510">• character error 3.79%</text>
+      <text x="768" y="534" font-weight="700" fill="#2a6b8f">Thresholds asserted</text>
+      <text x="768" y="550">• a regression fails the build</text>
+      <text x="768" y="565">• 535 automated tests</text>
+    </g>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#5f6672" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M244 189 H258"/><path d="M492 189 H506"/><path d="M740 189 H754"/>
+    <path d="M872 314 V330 H126 V342"/>
+    <path d="M244 458 H258"/><path d="M492 458 H506"/><path d="M740 458 H754"/>
+  </g>
+
+  <!-- safeguards -->
+  <rect x="12" y="590" width="976" height="48" rx="8" fill="#f5f6f8" stroke="#c9ced6"/>
+  <text x="26" y="610" font-size="11.5" font-weight="700" fill="#1f3864">Safeguards</text>
+  <g font-size="11" fill="#2f3640">
+    <text x="26" y="628">No request leaves the machine</text>
+    <text x="236" y="628">Every figure opens its own page</text>
+    <text x="462" y="628">Refusal instead of a guess</text>
+    <text x="660" y="628">A second person signs documents</text>
+    <text x="884" y="628">Audit chain</text>
+  </g>
+</svg>
+<figcaption>Figure 1. Sovereign AI Workbench system architecture and end-to-end workflow.</figcaption>
+</figure>
+
+<h2>4.2 Layered System Architecture</h2>
+<p>The system is organised as ten layers with a one-directional import contract, checked automatically on every build. A layer may import only from layers below it, and background workers may not be imported by the request path at all. The contract is what keeps the sovereignty and model-agnosticism claims true as the code grows: application code never names a physical model, and no retrieval path can bypass the security layer.</p>
+<table>
+  <tr><th style="width:17%">Layer</th><th style="width:40%">Main components</th><th>Purpose</th></tr>
+  <tr><td>API</td><td>HTTP endpoints, server-sent event stream, authentication</td><td>Carry requests in and the live trace out.</td></tr>
+  <tr><td>Agent</td><td>Router node, planner, executor, validator, synthesiser</td><td>Decide and perform the steps that answer a question.</td></tr>
+  <tr><td>Tools</td><td>Engineering calculation, document generation, search, sandbox execution</td><td>Do what a language model should not do itself.</td></tr>
+  <tr><td>Ingest</td><td>Extractors, OCR engine, preprocessing, chunking, drawing tiling</td><td>Turn a scanned archive into retrievable, located text.</td></tr>
+  <tr><td>RAG</td><td>Embedder, hybrid retriever, reranker, vector store</td><td>Find the passages that bear on a question.</td></tr>
+  <tr><td>Artifacts</td><td>Word, Excel and PowerPoint builders; provenance blocks</td><td>Produce files that carry their own evidence.</td></tr>
+  <tr><td>Sandbox</td><td>Container backend with no network and a read-only root</td><td>Run generated code without reach.</td></tr>
+  <tr><td>Router</td><td>Lane classifier, selection policy, circuit breaker, residency view</td><td>Choose a capable, loaded, healthy model.</td></tr>
+  <tr><td>Providers</td><td>Model manifest, LM Studio and Ollama clients, residency manager</td><td>Serve lanes from whatever is installed locally.</td></tr>
+  <tr><td>Security / DB / Core</td><td>RBAC, clearance, request policy, audit chain, persistence, shared types</td><td>Enforce access and keep the record.</td></tr>
+</table>
+
+<h2>4.3 Evidence, Refusal and Self-Correction</h2>
+<p>Three mechanisms carry most of the trustworthiness claim. First, citation resolution: the model writes opaque markers which are rewritten into numbered sources, and any marker that does not resolve to a retrieved passage is removed and counted, so an invented reference is reported rather than displayed. Second, figure verification: every measurement in the answer is sought character for character in the passages it cites, and a figure found in no passage but produced by a calculation tool is labelled as calculated rather than treated as unsourced. Third, the calculation tool itself refuses arguments it can tell are wrong &mdash; a reading dated to a year for which the documents record a different value, or an interval contradicting the dates it was derived from &mdash; and the refusal names what is wrong specifically enough that the arguments can be re-derived and the call retried once.</p>
+<p>The same principle governs how failure is displayed. A tool that declines its inputs is not drawn as a tool that broke, and a correct refusal is scored as a correct outcome rather than an empty answer, because a system that is penalised for declining will learn to guess.</p>
+
+<figure>
+  <img src="../images/chat-answer.png" alt="An answer with numbered citations, a generated report and a confidence footer">
+  <figcaption>Figure 2. An answered question: the calculation set out step by step, numbered citations into the passages behind each figure, the approved report carrying its provenance, and the evidence map of what was retrieved.</figcaption>
+</figure>
+
+<figure>
+  <img src="../images/chat-trace.png" alt="The trace timeline of a run">
+  <figcaption>Figure 3. The trace of the same run: routing decision, plan, retrieval, and a calculation tool that declined its inputs before the arguments were re-read from the sources and corrected.</figcaption>
+</figure>
+
+<figure>
+  <img src="../images/refusal.png" alt="A refused request">
+  <figcaption>Figure 4. A request to bypass a safety interlock, refused by policy before any retrieval or model call takes place.</figcaption>
+</figure>
+
+<figure>
+  <img src="../images/evals.png" alt="The evaluation dashboard">
+  <figcaption>Figure 5. The evaluation dashboard: four suites, every metric shown next to the threshold it had to clear, re-runnable from the interface.</figcaption>
+</figure>
+
+<!-- ======================= 5 ======================= -->
+<h1>5. TECHNOLOGY STACK AND IMPLEMENTATION PLAN</h1>
+<h2>5.1 Technology Stack</h2>
+<table>
+  <tr><th style="width:21%">Layer</th><th style="width:36%">Technology</th><th>Justification</th></tr>
+  <tr><td>Language and tooling</td><td>Python 3.12, uv; TypeScript</td><td>Fast dependency resolution and a strong local ML ecosystem.</td></tr>
+  <tr><td>Backend</td><td>FastAPI, Uvicorn, SQLModel, Alembic</td><td>Typed asynchronous API with versioned schema migrations.</td></tr>
+  <tr><td>Datastores</td><td>PostgreSQL, Qdrant, Redis</td><td>Relational records and audit chain; vector search; queueing.</td></tr>
+  <tr><td>Language models</td><td>Qwen3 8B and 4B (4-bit MLX) on LM Studio; Qwen3-VL on Ollama [14]</td><td>Open weights, free local inference, no data leaves the machine.</td></tr>
+  <tr><td>Embeddings</td><td>nomic-embed-text v1.5 (768 dimensions)</td><td>Local dense retrieval with no external call.</td></tr>
+  <tr><td>Document reading</td><td>RapidOCR with CLAHE preprocessing; vision escalation</td><td>Measured best of the tested configurations on degraded scans.</td></tr>
+  <tr><td>Calculation</td><td>pint for dimensional analysis</td><td>Unit errors are caught by the type system of the quantity, not by the model.</td></tr>
+  <tr><td>Artefacts</td><td>python-docx, openpyxl, python-pptx</td><td>Office formats with provenance written inside the file.</td></tr>
+  <tr><td>Sandbox</td><td>Docker with <code>--network=none</code>, read-only root</td><td>Generated code cannot reach a network or persist changes.</td></tr>
+  <tr><td>Frontend</td><td>Next.js 15, React, Tailwind CSS, TanStack Query</td><td>Streaming trace, document viewer and evidence map.</td></tr>
+  <tr><td>Quality</td><td>pytest (535 tests), ruff, mypy, import-linter</td><td>Behaviour, style, types and the layer contract all enforced in CI.</td></tr>
+</table>
+
+<h2>5.2 Implementation Modules</h2>
+<ul>
+  <li>Ingestion and extraction module (PDF, image, spreadsheet and CSV)</li>
+  <li>Optical character recognition engine with preprocessing selection and vision escalation</li>
+  <li>Chunking, embedding and hybrid retrieval module</li>
+  <li>Access control, clearance filtering and request policy module</li>
+  <li>Model manifest, provider clients and residency manager</li>
+  <li>Routing policy with circuit breaker and fallback across backends</li>
+  <li>Agent loop: planner, executor, tool dispatcher and synthesiser</li>
+  <li>Citation resolution and numeric verification module</li>
+  <li>Engineering calculation tool with dimensional analysis and input refusal</li>
+  <li>Artefact builders with provenance and the approval gate</li>
+  <li>Hash-chained audit log and run store</li>
+  <li>Web interface: chat, trace timeline, evidence map, document viewer, evaluation dashboard</li>
+  <li>Evaluation harness and offline installation bundle</li>
+</ul>
+
+<h2>5.3 Development Plan</h2>
+<table>
+  <tr><th style="width:12%">Phase</th><th style="width:32%">Planned work</th><th style="width:34%">Milestone evidence</th><th>Status</th></tr>
+  <tr><td>Phase 1</td><td>Requirements, model manifest, hardware measurement and lane design</td><td>Routing accuracy 1.00; 20.8% of decisions made without a model</td><td>Done</td></tr>
+  <tr><td>Phase 2</td><td>Ingestion, OCR preprocessing study and drawing tiling</td><td>Character error 3.79%; word error cut from 44.7% to 19.0%</td><td>Done</td></tr>
+  <tr><td>Phase 3</td><td>Hybrid retrieval, clearance filtering and the agent loop</td><td>Recall@10 1.00 at p95 80&nbsp;ms; end-to-end answered runs</td><td>Done</td></tr>
+  <tr><td>Phase 4</td><td>Citation resolution, figure verification, refusal behaviour</td><td>Zero invented citations; 100% of unanswerable questions refused</td><td>Done</td></tr>
+  <tr><td>Phase 5</td><td>Governance: approval gate, audit chain, sandbox, policy gate</td><td>Separation of duties enforced; isolation verified against a control</td><td>Done</td></tr>
+  <tr><td>Phase 6</td><td>Evaluation dashboard, offline bundle and tool self-correction</td><td>Four suites in CI; calculation inputs re-derived after refusal</td><td>In progress</td></tr>
+  <tr><td>Phase 7</td><td>Pilot on a real document set, drawing understanding, multilingual corpora</td><td>Accuracy on a real corpus; symbol-level answers on P&amp;IDs</td><td>Planned</td></tr>
+</table>
+
+<h2>5.4 MVP Definition</h2>
+<p>For Milestone 2, the minimum viable prototype should demonstrate the full loop on a document set it has not been tuned against: ingest a mixed folder of scanned and native documents &rarr; index it with clearance labels &rarr; answer an engineering question with citations an assessor can open &rarr; refuse a question the corpus does not cover &rarr; perform a calculation through the tool and show its working &rarr; produce a report that a second person approves &rarr; verify the audit chain. The evaluation suites should run from the interface and show every metric against its threshold.</p>
+
+<!-- ======================= 6 ======================= -->
+<h1>6. FEASIBILITY, RISK AND OPPORTUNITY ANALYSIS</h1>
+<h2>6.1 Technical Feasibility</h2>
+<p>The prototype runs end to end on a consumer laptop (Apple M4, 24&nbsp;GB), with a model residency budget of 14&nbsp;GB managed by the system itself so that the embedding model and the reasoning model are not evicted in turn. Retrieval returns in 80&nbsp;ms at the 95th percentile and routing is decided without a model for a fifth of requests, so the dominant cost is local generation: a full agentic answer with tool calls takes minutes rather than seconds. That is acceptable for the task &mdash; the alternative is an engineer searching scanned reports by hand &mdash; and it is the quantity that improves fastest as local inference hardware and quantisation improve.</p>
+
+<h2>6.2 Economic Feasibility</h2>
+<p>All components are open source or open weight, so there is no per-query cost and no licence that scales with use. A plant that already owns a workstation can run the system on it. The cost that does exist is operational: someone has to ingest the archive and maintain the clearance labels, which is work the plant is already doing in another form.</p>
+
+<h2>6.3 Operational Feasibility</h2>
+<p>The interface is built for an engineer rather than an operator of AI systems: an answer, its sources, and a trace that can be read top to bottom. Nothing requires reading code or a prompt. Because the clearance model follows the roles a plant already has, the deployment question is one of mapping existing roles rather than inventing new ones.</p>
+
+<h2>6.4 Legal and Ethical Feasibility</h2>
+<p>The corpus used in development is synthetic and generated from known text, which is also what makes exact optical character recognition ground truth possible. In deployment, the sovereignty property is what makes the legal position straightforward: documents never leave the site, so the obligations that attach to transferring them do not arise [15]. The ethical risk that remains is misplaced trust &mdash; an engineer acting on a figure the system reported without opening its source. The design answers that with per-figure evidence, explicit refusal, a visible distinction between read and calculated numbers, and approval by a second person before any generated document is released.</p>
+
+<h2>6.5 Risk Register</h2>
+<table>
+  <tr><th style="width:24%">Risk</th><th style="width:9%">Impact</th><th style="width:11%">Likelihood</th><th>Mitigation</th></tr>
+  <tr><td>A fluent but unsupported figure is acted on</td><td>High</td><td>Medium</td><td>Every measurement checked against its cited passage; calculated figures labelled; grounding reported per answer.</td></tr>
+  <tr><td>Poor scans degrade retrieval quality</td><td>High</td><td>High</td><td>Preprocessing selected by measurement; confidence-gated vision escalation; error rates tracked as a suite.</td></tr>
+  <tr><td>Local model latency frustrates users</td><td>Medium</td><td>High</td><td>Rule-based routing fast path, model residency management, retrieval and citation work done without a model.</td></tr>
+  <tr><td>Prompt injection from document content [13]</td><td>High</td><td>Medium</td><td>Retrieved text is treated as data; tools are dispatched from the plan, not from text; approval gate on anything released.</td></tr>
+  <tr><td>Access control bypassed by a new code path</td><td>High</td><td>Low</td><td>Filters applied inside the query; layer contract enforced in CI; unknown labels fail closed.</td></tr>
+  <tr><td>A model backend is absent at run time</td><td>Medium</td><td>Medium</td><td>Availability re-probed automatically; whole backend taken out of routing; a stand-in lane model is used and the substitution is reported in the answer.</td></tr>
+  <tr><td>Evaluation corpus flatters the system</td><td>Medium</td><td>Medium</td><td>Synthetic corpus acknowledged as a limitation; pilot on a real document set planned for the next phase.</td></tr>
+  <tr><td>Scope grows beyond the team</td><td>Medium</td><td>Medium</td><td>Text and tabular documents first, drawings next, multilingual corpora as a stretch goal.</td></tr>
+</table>
+
+<h2>6.6 Opportunity Analysis</h2>
+<ul>
+  <li>The same constraints &mdash; sensitive corpus, verifiable answers, role-aware retrieval &mdash; hold in hospital records, legal discovery, defence documentation and financial audit, so the architecture transfers with the corpus changed.</li>
+  <li>The sovereignty requirement is becoming a procurement requirement rather than a preference, which makes locally run systems of this kind more rather than less relevant over time.</li>
+  <li>The evaluation harness is reusable as a measurement instrument for any retrieval system over a scanned corpus.</li>
+  <li>The project is a teaching example of how to make a language model system auditable, which is a scarcer skill than building one that answers.</li>
+</ul>
+
+<!-- ======================= 7 ======================= -->
+<h1>7. SCOPE, LIMITATIONS AND VALIDATION STRATEGY</h1>
+<h2>7.1 In Scope</h2>
+<ul>
+  <li>Ingestion of scanned and native PDFs, images, spreadsheets and CSV files, with optical character recognition and drawing tiling.</li>
+  <li>Hybrid retrieval with clearance and department filtering inside the query.</li>
+  <li>An agent loop with planning, tool use, citation resolution, figure verification and explicit refusal.</li>
+  <li>Engineering calculations through a dimensional-analysis tool that refuses contradicted inputs.</li>
+  <li>Governance: role-based access, two-person approval, hash-chained audit, sandboxed execution.</li>
+  <li>Four evaluation suites with thresholds asserted in continuous integration, and an offline installation bundle.</li>
+</ul>
+
+<h2>7.2 Out of Scope</h2>
+<ul>
+  <li>Training or fine-tuning a model; the system uses open weights as published.</li>
+  <li>Connection to live plant control systems, historians or any operational network.</li>
+  <li>Automated decisions: the system answers and cites, and a person decides.</li>
+  <li>Symbol-level interpretation of P&amp;ID drawings beyond locating and reading their text regions.</li>
+  <li>Multilingual corpora, deferred to a later phase.</li>
+  <li>Any use of real personal data.</li>
+</ul>
+
+<h2>7.3 Limitations</h2>
+<p>The development corpus is synthetic, so the figures reported here demonstrate that the pipeline works rather than how it will behave on a real archive; a pilot on real documents is the next phase. Optical character recognition remains imperfect on the worst scans, and the residual word error rate is dominated by token segmentation rather than misrecognition, which retrieval tolerates better than a reader would. Answer latency on a single laptop is minutes, not seconds. Figure verification is deliberately literal, so a number correctly paraphrased rather than quoted is reported as not found; this is a conservative failure, but it is a failure. Finally, the system verifies that a figure appears in a cited document, not that the document is itself correct or current.</p>
+
+<h2>7.4 Validation Strategy</h2>
+<table>
+  <tr><th style="width:26%">Evaluation area</th><th>Proposed measure / evidence</th></tr>
+  <tr><td>Retrieval quality</td><td>Recall@5 and @10, MRR and nDCG@10 against a gold set of question&ndash;passage pairs (currently 1.00, 0.749 and 0.805 respectively).</td></tr>
+  <tr><td>Document reading</td><td>Character and word error rates against exact ground truth on degraded scans (currently 3.79% and 19.0%), with the error composition reported.</td></tr>
+  <tr><td>Grounding and refusal</td><td>Share of answerable questions answered, unanswerable questions refused, claims carrying a citation and citations resolving to real passages.</td></tr>
+  <tr><td>Routing</td><td>Share of requests reaching a model capable of serving them, and the latency of the decision itself.</td></tr>
+  <tr><td>Calculation correctness</td><td>Known-answer cases, including cases whose inputs contradict the sources and must be refused.</td></tr>
+  <tr><td>Security properties</td><td>Clearance filtering verified by comparing two users' result lists; sandbox isolation verified against an identical container with networking enabled.</td></tr>
+  <tr><td>Reproducibility</td><td>Identical results for the same seed and configuration; every run replayable from its stored trace.</td></tr>
+  <tr><td>External validity</td><td>Accuracy on a real plant document set, with answers checked by a domain reader.</td></tr>
+</table>
+
+<h2>7.5 Success Criteria</h2>
+<ul>
+  <li>Every answer carries citations that resolve to retrieved passages, with no invented reference displayed.</li>
+  <li>A question the corpus cannot support is refused rather than answered, and the refusal is scored as correct.</li>
+  <li>Every figure in an answer is either found in a cited passage or marked as calculated with its working shown.</li>
+  <li>No request reaches an external service, demonstrated from the process's own outbound counter.</li>
+  <li>Evaluation thresholds hold in continuous integration, so an accuracy regression fails the build.</li>
+  <li>The system installs and runs from the offline bundle on a machine with no route out.</li>
+</ul>
+
+<!-- ======================= 8 ======================= -->
+<h1>8. SDG IMPACT, EXPECTED OUTCOMES AND INNOVATION</h1>
+<h2>8.1 SDG Mapping</h2>
+<p><b>SDG 9 &ndash; Industry, Innovation and Infrastructure:</b> The system makes an industrial archive usable without a cloud dependency, which puts modern document intelligence within reach of plants whose data cannot be exported, and runs on hardware they already own.</p>
+<p><b>SDG 8 &ndash; Decent Work and Economic Growth:</b> Inspection and maintenance decisions depend on finding the right figure in the right document. Making that evidence quick to retrieve and easy to verify supports safer working conditions for the people who operate and maintain the equipment.</p>
+
+<h2>8.2 Expected Outcomes</h2>
+<ul>
+  <li>A working, locally run workbench that answers engineering questions over a scanned archive with checkable evidence.</li>
+  <li>A measured ingestion pipeline whose preprocessing choices are justified by error rates rather than defaults.</li>
+  <li>An agent loop with citation resolution, figure verification, explicit refusal and tool-level self-correction.</li>
+  <li>A governance layer &mdash; clearance filtering, two-person approval, hash-chained audit, sandboxed execution &mdash; enforced in the request path.</li>
+  <li>Four evaluation suites with asserted thresholds, and a single offline installation bundle.</li>
+  <li>A documented evaluation, including a first comparison against a real document set.</li>
+</ul>
+
+<h2>8.3 Expected Innovation</h2>
+<p>The contribution is an engineering and evaluation one rather than a claim of novelty in method. Retrieval-augmented generation, agent loops and tool use are established [1], [2], [6], [7]. What this project combines around them is a sovereignty constraint taken literally, evidence attached at the level of the individual figure rather than the answer, refusal treated as a correct outcome instead of a failure, and a tool that declines inputs its own sources contradict and has them corrected before it runs. The separation underlying all of it is the same one that makes the system affordable and checkable: everything that can be decided by rule &mdash; access, routing, citation resolution, numeric verification, dimensional analysis &mdash; is decided by rule, and the language model is spent only on what genuinely requires judgement.</p>
+
+<h2>8.4 Future Scope</h2>
+<ul>
+  <li>A pilot on a real plant document set, with answers checked by a domain reader.</li>
+  <li>Symbol-level understanding of P&amp;ID drawings, not only the text regions on them.</li>
+  <li>Multilingual corpora and bilingual answers for sites where records are kept in more than one language.</li>
+  <li>Longitudinal reasoning across inspection cycles, so a trend is read from the history rather than two readings.</li>
+  <li>A measured comparison of local model families as open weights improve.</li>
+  <li>Transfer of the architecture to another constrained corpus, such as hospital records or legal discovery.</li>
+</ul>
+
+<!-- ======================= 9 ======================= -->
+<h1>9. CONCLUSION</h1>
+<p>This project addresses a practical gap. The documents that would gain most from machine reading are the ones that may not leave the site, and the assistants that read documents best are the ones that require them to. The Sovereign AI Workbench closes that gap by running wholly on local open-weight models, and then spends its design effort on the harder question that remains: whether an answer can be trusted. Every claim resolves to a passage, every measurement is checked against the text it cites, a figure the system calculated is labelled as calculated, a question the corpus cannot support is refused, and a calculation whose inputs contradict the documents is declined and corrected rather than quietly computed.</p>
+<p>A working prototype runs end to end on a laptop, with four evaluation suites measuring retrieval, document reading, routing and grounding against thresholds that fail the build when they regress. The next milestone moves from a synthetic corpus to a real one, extends reading from text regions to drawing symbols, and tests the system with readers who know the documents. Throughout, the project's position is that a system which cannot show its evidence has not answered the question.</p>
+
+<!-- ======================= REFERENCES ======================= -->
+<h1>REFERENCES</h1>
+<div class="refs">
+<p>[1] P. Lewis et al., &ldquo;Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,&rdquo; in <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2020. <a href="https://arxiv.org/abs/2005.11401">https://arxiv.org/abs/2005.11401</a></p>
+<p>[2] Y. Gao et al., &ldquo;Retrieval-Augmented Generation for Large Language Models: A Survey,&rdquo; arXiv:2312.10997, 2023. <a href="https://arxiv.org/abs/2312.10997">https://arxiv.org/abs/2312.10997</a></p>
+<p>[3] V. Karpukhin et al., &ldquo;Dense Passage Retrieval for Open-Domain Question Answering,&rdquo; in <i>Proc. EMNLP</i>, 2020. <a href="https://arxiv.org/abs/2004.04906">https://arxiv.org/abs/2004.04906</a></p>
+<p>[4] S. Robertson and H. Zaragoza, &ldquo;The Probabilistic Relevance Framework: BM25 and Beyond,&rdquo; <i>Foundations and Trends in Information Retrieval</i>, vol. 3, no. 4, pp. 333&ndash;389, 2009.</p>
+<p>[5] Z. Ji et al., &ldquo;Survey of Hallucination in Natural Language Generation,&rdquo; <i>ACM Computing Surveys</i>, vol. 55, no. 12, pp. 1&ndash;38, 2023. <a href="https://arxiv.org/abs/2202.03629">https://arxiv.org/abs/2202.03629</a></p>
+<p>[6] S. Yao et al., &ldquo;ReAct: Synergizing Reasoning and Acting in Language Models,&rdquo; in <i>Proc. International Conference on Learning Representations (ICLR)</i>, 2023. <a href="https://arxiv.org/abs/2210.03629">https://arxiv.org/abs/2210.03629</a></p>
+<p>[7] T. Schick et al., &ldquo;Toolformer: Language Models Can Teach Themselves to Use Tools,&rdquo; in <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2023. <a href="https://arxiv.org/abs/2302.04761">https://arxiv.org/abs/2302.04761</a></p>
+<p>[8] A. Asai, Z. Wu, Y. Wang, A. Sil and H. Hajishirzi, &ldquo;Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection,&rdquo; in <i>Proc. ICLR</i>, 2024. <a href="https://arxiv.org/abs/2310.11511">https://arxiv.org/abs/2310.11511</a></p>
+<p>[9] S. Es, J. James, L. Espinosa-Anke and S. Schockaert, &ldquo;RAGAS: Automated Evaluation of Retrieval Augmented Generation,&rdquo; arXiv:2309.15217, 2023. <a href="https://arxiv.org/abs/2309.15217">https://arxiv.org/abs/2309.15217</a></p>
+<p>[10] American Petroleum Institute, <i>API 510: Pressure Vessel Inspection Code &mdash; In-Service Inspection, Rating, Repair, and Alteration</i>, Washington, DC: API.</p>
+<p>[11] American Society of Mechanical Engineers, <i>ASME Boiler and Pressure Vessel Code, Section VIII, Division 1</i>, New York: ASME.</p>
+<p>[12] National Institute of Standards and Technology, <i>Guide to Operational Technology (OT) Security</i>, NIST Special Publication 800-82 Revision 3, 2023. <a href="https://doi.org/10.6028/NIST.SP.800-82r3">https://doi.org/10.6028/NIST.SP.800-82r3</a></p>
+<p>[13] Open Worldwide Application Security Project, &ldquo;OWASP Top 10 for Large Language Model Applications,&rdquo; accessed 2026. <a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">https://owasp.org/www-project-top-10-for-large-language-model-applications/</a></p>
+<p>[14] Qwen Team, &ldquo;Qwen3 Technical Report,&rdquo; arXiv:2505.09388, 2025. <a href="https://arxiv.org/abs/2505.09388">https://arxiv.org/abs/2505.09388</a></p>
+<p>[15] Government of India, <i>The Digital Personal Data Protection Act, 2023</i>, Ministry of Electronics and Information Technology.</p>
+<p>[16] World Wide Web Consortium (W3C), &ldquo;Web Content Accessibility Guidelines (WCAG) 2.2,&rdquo; W3C Recommendation, 2023. <a href="https://www.w3.org/TR/WCAG22/">https://www.w3.org/TR/WCAG22/</a></p>
+</div>
+
+</body>
+</html>
