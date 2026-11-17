@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sovereign AI Workbench: CSET400C Milestone 2</title>
+<style>
+  /* Rebuild: bash docs/capstone/build.sh */
+  @page {
+    size: A4;
+    margin: 20mm 22mm 22mm 22mm;
+    @bottom-left  { content: "Sovereign AI Workbench \2013  CSET400C Milestone 2"; font: 8.5pt "Times New Roman", Times, serif; color: #6b6b6b;
+                    border-top: .6pt solid #b9b9b9; padding-top: 2mm; vertical-align: top; }
+    @bottom-center { content: " "; border-top: .6pt solid #b9b9b9; }
+    @bottom-right { content: "Page " counter(page); font: 8.5pt "Times New Roman", Times, serif; color: #6b6b6b;
+                    border-top: .6pt solid #b9b9b9; padding-top: 2mm; vertical-align: top; }
+  }
+  @page :first { @bottom-left { content: none; border: 0; } @bottom-center { content: none; border: 0; } @bottom-right { content: none; border: 0; } }
+
+  :root { --navy: #1f3864; --rule: #8faacc; --head: #dce6f2; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 11.3pt/1.42 "Times New Roman", Times, serif; color: #111; }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; align-items: center; text-align: center; break-after: page; padding-top: 6mm; }
+  .cover img.logo { width: 112mm; display: block; }
+  .cover .course { margin-top: 24mm; font-size: 14.5pt; font-weight: bold; line-height: 1.4; }
+  .cover .pname { margin-top: 17mm; font-size: 18pt; font-weight: bold; letter-spacing: .02em; }
+  .cover .ptitle { font-size: 12.6pt; font-weight: bold; margin-top: 1mm; padding: 0 4mm; }
+  .cover .session { margin-top: 13mm; font-size: 12pt; line-height: 2.05; }
+  .cover .people { margin-top: 16mm; width: 100%; display: grid; grid-template-columns: 1fr 1fr; text-align: left; font-size: 11.3pt; line-height: 1.55; padding: 0 2mm; }
+  .cover .people b { display: block; }
+  .cover .people .guide { padding-left: 22mm; }
+
+  /* body */
+  h1.abs, h1 { color: var(--navy); font-size: 15.5pt; font-weight: bold; margin: 7mm 0 2.6mm; break-after: avoid; line-height: 1.25; }
+  h1.abs { margin-top: 0; }
+  h2 { color: var(--navy); font-size: 12.6pt; font-weight: bold; margin: 4.6mm 0 1.8mm; break-after: avoid; }
+  h3 { color: #2d4a7a; font-size: 11.4pt; font-weight: bold; margin: 3.4mm 0 1.4mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; }
+  ul { margin: 0 0 3mm; padding-left: 6.5mm; list-style: none; }
+  ul li { position: relative; margin-bottom: 1.2mm; }
+  ul li::before { content: "\2022"; position: absolute; left: -5.2mm; font-size: 9pt; top: .5mm; }
+  .kw b { font-weight: bold; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 4.5mm; font-size: 9.8pt; line-height: 1.32; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th { background: var(--head); text-align: left; font-weight: bold; padding: 1.6mm 2mm; border: .6pt solid var(--rule); vertical-align: top; }
+  td { padding: 1.6mm 2mm; border: .6pt solid var(--rule); vertical-align: top; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td.ok { color: #1d6b32; font-weight: bold; }
+  td.part { color: #9a6207; font-weight: bold; }
+  code { font-family: "Courier New", Courier, monospace; font-size: 9.4pt; }
+
+  figure { margin: 3mm 0 4.5mm; break-inside: avoid; text-align: center; }
+  figure img { width: 100%; display: block; border: .5pt solid #c9ced6; }
+  figcaption { font-style: italic; font-size: 10.6pt; margin-top: 1.8mm; }
+  .fig1 svg { width: 100%; height: auto; display: block; }
+  .note { font-size: 10pt; color: #333; }
+  .refs p { text-align: left; padding-left: 7mm; text-indent: -7mm; font-size: 10.2pt; line-height: 1.35; margin-bottom: 1.9mm; }
+  .refs a { color: inherit; text-decoration: none; word-break: break-all; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<section class="cover">
+  <img class="logo" src="bennett-logo.png" alt="Bennett University, Times of India Group">
+  <div class="course">CSET400C &ndash; CAPSTONE PROJECT<br>MILESTONE 2 &ndash; DESIGN, IMPLEMENTATION,<br>TESTING &amp; PROGRESS</div>
+  <div class="pname">SOVEREIGN AI WORKBENCH</div>
+  <div class="ptitle">An Air-Gapped Agentic Retrieval System for Industrial Document Work, with Evidence Attached to Every Answer</div>
+  <div class="session">Academic Session: 2026&ndash;27<br>B.Tech. Computer Science Engineering</div>
+  <div class="people">
+    <div><b>Team Members:</b>Nipun Arora (E23CSEU2368)<br>Saamarthya Raj (E23CSEU2362)</div>
+    <div class="guide"><b>Faculty Guide:</b>Dr. Vijayant Pawar<br>Assistant Professor, SCSET</div>
+  </div>
+</section>
+
+<!-- ======================= ABSTRACT ======================= -->
+<h1 class="abs">ABSTRACT</h1>
+<p>Milestone 1 proposed an agentic retrieval system that answers engineering questions from a plant's own documents without any of those documents leaving the site. This milestone reports the built system. The design is finalised and documented here as a use-case diagram, a component diagram, a sequence diagram for one request, a level-1 data flow diagram and the relational schema. The implementation is a working system of 21,204 lines of Python across 115 modules and 9,130 lines of TypeScript, backed by 526 automated tests and four evaluation suites covering 54 cases, all passing against asserted thresholds. Measured on the project's own corpus, retrieval reaches recall@10 of 1.00 at a 95th-percentile latency of 80&nbsp;ms, optical character recognition reaches a character error rate of 3.79% on degraded scans, routing selects a capable model in 100% of cases with a fast-path decision in 0.55&nbsp;ms, and the grounding suite records 100% of answerable questions answered, 100% of unanswerable questions refused and zero citations that point at nothing. The risk register has been updated against what was actually observed during development, including three failures found only by running the system end to end. Section 7 sets out what each member contributed and what remains for the final evaluation.</p>
+<p class="kw"><b>Keywords:</b> Retrieval-Augmented Generation, Agentic Systems, Air-Gapped Deployment, System Design, UML, Data Flow, Evaluation, Hallucination Mitigation, Access Control, Auditability.</p>
+
+<!-- ======================= 1 ======================= -->
+<h1>1. PROGRESS SINCE MILESTONE 1</h1>
+<p>Milestone 1 presented a proposal with an early prototype. Since then the system has been completed to the point where every functional requirement proposed is implemented and measured, and the work has moved from building features to finding the ways they fail. Three defects found in that second phase shaped the final design more than any feature did, and each is described where it belongs: a calculation tool that accepted inputs its own sources contradicted (Section 2.3), an answer that silently disagreed with the document generated beside it (Section 5.4), and a routing failure that quietly degraded every answer when a model backend was absent (Section 6.2).</p>
+<table>
+  <tr><th style="width:30%">Area</th><th style="width:34%">At Milestone 1</th><th>At Milestone 2</th></tr>
+  <tr><td>Agent loop</td><td>Route, retrieve and answer</td><td>Route, plan, retrieve, tools, validate, synthesise, with the plan bounded by a budget</td></tr>
+  <tr><td>Evidence</td><td>Citations shown with the answer</td><td>Markers resolved to passages, invented markers removed and reported, every figure verified against its cited text</td></tr>
+  <tr><td>Calculations</td><td>Performed by the model in prose</td><td>Dimensional-analysis tool that refuses contradicted inputs and has them re-derived</td></tr>
+  <tr><td>Governance</td><td>Role-based access</td><td>Clearance filters inside the query, two-person approval, hash-chained audit, policy gate before retrieval</td></tr>
+  <tr><td>Evaluation</td><td>Ad-hoc scripts</td><td>Four suites, 54 cases, thresholds asserted in CI, dashboard inside the application</td></tr>
+  <tr><td>Tests</td><td>Partial coverage</td><td>526 automated tests and a ten-layer import contract enforced on every build</td></tr>
+</table>
+
+<h1>2. FINALISED REQUIREMENTS AND SYSTEM DESIGN</h1>
+<h2>2.1 Requirements Status</h2>
+<p>The functional requirements proposed in Milestone 1 are carried forward unchanged in intent. Two were tightened once the system was running: FR-10 now requires that a refused calculation be re-derived rather than abandoned, and FR-09 now requires that a calculated figure be distinguished from an unsourced one, because treating them alike made correct answers look weak.</p>
+<table>
+  <tr><th style="width:9%">ID</th><th style="width:56%">Requirement (final wording)</th><th style="width:15%">Verified by</th><th>Status</th></tr>
+  <tr><td>FR-01</td><td>Ingest scanned and native PDFs, images, spreadsheets and CSV files with page geometry</td><td>Unit, ingestion</td><td class="ok">Done</td></tr>
+  <tr><td>FR-02</td><td>OCR with preprocessing chosen by measurement; vision escalation only on confidence or density failure</td><td>OCR suite</td><td class="ok">Done</td></tr>
+  <tr><td>FR-03</td><td>Hybrid dense and sparse index retaining page and bounding box per chunk</td><td>Retrieval suite</td><td class="ok">Done</td></tr>
+  <tr><td>FR-04</td><td>Clearance and department filters applied inside the SQL and vector queries</td><td>Integration, RBAC</td><td class="ok">Done</td></tr>
+  <tr><td>FR-05</td><td>Route to a model lane by capability, residency and health</td><td>Router suite</td><td class="ok">Done</td></tr>
+  <tr><td>FR-06</td><td>Plan a request as ordered steps under a tool-call and time budget</td><td>Unit, agent</td><td class="ok">Done</td></tr>
+  <tr><td>FR-07</td><td>Stream routing, plan, retrieval, tool calls and validation to the user live</td><td>API, manual</td><td class="ok">Done</td></tr>
+  <tr><td>FR-08</td><td>Resolve citation markers; remove and report those pointing at nothing</td><td>Grounding suite</td><td class="ok">Done</td></tr>
+  <tr><td>FR-09</td><td>Verify each measurement against its cited passage; mark calculated figures as calculated</td><td>Unit, numerics</td><td class="ok">Done</td></tr>
+  <tr><td>FR-10</td><td>Calculate through a dimensional-analysis tool that refuses contradicted inputs and re-derives them once</td><td>Unit, tools</td><td class="ok">Done</td></tr>
+  <tr><td>FR-11</td><td>Refuse what the corpus cannot support, naming what was searched</td><td>Grounding suite</td><td class="ok">Done</td></tr>
+  <tr><td>FR-12</td><td>Refuse harmful requests before any retrieval or model call</td><td>Unit, policy</td><td class="ok">Done</td></tr>
+  <tr><td>FR-13</td><td>Generate Office artefacts with internal provenance, released only after a second person approves</td><td>Unit, integration</td><td class="ok">Done</td></tr>
+  <tr><td>FR-14</td><td>Execute generated code with no network, read-only root and dropped capabilities</td><td>Integration, control</td><td class="ok">Done</td></tr>
+  <tr><td>FR-15</td><td>Hash-chained audit log, verifiable on demand</td><td>Unit, audit</td><td class="ok">Done</td></tr>
+  <tr><td>FR-16</td><td>Conversations persisted per user, visible only to their owner, trace replayable</td><td>Integration</td><td class="ok">Done</td></tr>
+  <tr><td>NFR</td><td>Offline installation bundle for a machine with no route out</td><td>Build script</td><td class="part">Partial</td></tr>
+</table>
+
+<h2>2.2 Use-Case Diagram</h2>
+<figure class="fig1">
+<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <rect x="0" y="0" width="1000" height="560" fill="#fff"/>
+  <!-- system boundary -->
+  <rect x="235" y="20" width="530" height="520" rx="8" fill="#f8fafd" stroke="#1f3864" stroke-width="1.4"/>
+  <text x="500" y="44" font-size="13" font-weight="700" fill="#1f3864" text-anchor="middle">Sovereign AI Workbench</text>
+
+  <!-- actor helper: stick figures -->
+  <g stroke="#2f3640" stroke-width="1.5" fill="none">
+    <!-- inspection engineer -->
+    <circle cx="86" cy="86" r="11" fill="#fff"/><path d="M86 97 V127 M70 108 H102 M86 127 L74 148 M86 127 L98 148"/>
+    <!-- maintenance head -->
+    <circle cx="86" cy="206" r="11" fill="#fff"/><path d="M86 217 V247 M70 228 H102 M86 247 L74 268 M86 247 L98 268"/>
+    <!-- operator -->
+    <circle cx="86" cy="326" r="11" fill="#fff"/><path d="M86 337 V367 M70 348 H102 M86 367 L74 388 M86 367 L98 388"/>
+    <!-- auditor -->
+    <circle cx="86" cy="446" r="11" fill="#fff"/><path d="M86 457 V487 M70 468 H102 M86 487 L74 508 M86 487 L98 508"/>
+    <!-- admin right -->
+    <circle cx="916" cy="140" r="11" fill="#fff"/><path d="M916 151 V181 M900 162 H932 M916 181 L904 202 M916 181 L928 202"/>
+  </g>
+  <g font-size="10.5" fill="#1f2937" text-anchor="middle">
+    <text x="86" y="166">Inspection</text><text x="86" y="179">Engineer</text>
+    <text x="86" y="286">Plant Operator</text>
+    <text x="86" y="406">Maintenance Head</text><text x="86" y="419">(Approver)</text>
+    <text x="86" y="526">Internal Auditor</text>
+    <text x="916" y="220">System</text><text x="916" y="233">Administrator</text>
+  </g>
+  <!-- external system actor -->
+  <rect x="862" y="330" width="108" height="46" rx="4" fill="#fff" stroke="#2f3640"/>
+  <text x="916" y="350" font-size="10.5" fill="#1f2937" text-anchor="middle">&laquo;system&raquo;</text>
+  <text x="916" y="366" font-size="10.5" fill="#1f2937" text-anchor="middle">Local model host</text>
+
+  <!-- use cases -->
+  <g font-size="10.5" fill="#1f2937" text-anchor="middle">
+    <ellipse cx="400" cy="90" rx="118" ry="23" fill="#edf2fc" stroke="#9fb6e4"/><text x="400" y="94">Ask a grounded question</text>
+    <ellipse cx="400" cy="152" rx="118" ry="23" fill="#edf2fc" stroke="#9fb6e4"/><text x="400" y="156">Inspect evidence and trace</text>
+    <ellipse cx="400" cy="214" rx="118" ry="23" fill="#edf2fc" stroke="#9fb6e4"/><text x="400" y="218">Run an engineering calc.</text>
+    <ellipse cx="400" cy="276" rx="118" ry="23" fill="#edf2fc" stroke="#9fb6e4"/><text x="400" y="280">Request a report</text>
+    <ellipse cx="400" cy="338" rx="118" ry="23" fill="#e6f5f2" stroke="#93d0c6"/><text x="400" y="342">Upload a document</text>
+    <ellipse cx="400" cy="400" rx="118" ry="23" fill="#fdeff1" stroke="#e9a8b4"/><text x="400" y="404">Approve or reject a report</text>
+    <ellipse cx="400" cy="462" rx="118" ry="23" fill="#fdeff1" stroke="#e9a8b4"/><text x="400" y="466">Verify the audit chain</text>
+    <ellipse cx="400" cy="516" rx="118" ry="23" fill="#eef4f8" stroke="#9cb9cc"/><text x="400" y="520">Review evaluation results</text>
+
+    <ellipse cx="655" cy="90" rx="92" ry="21" fill="#f2effa" stroke="#bda9e6"/><text x="655" y="94">Retrieve passages</text>
+    <ellipse cx="655" cy="148" rx="92" ry="21" fill="#f2effa" stroke="#bda9e6"/><text x="655" y="152">Verify every figure</text>
+    <ellipse cx="655" cy="206" rx="92" ry="21" fill="#f2effa" stroke="#bda9e6"/><text x="655" y="210">Refuse unsupported</text>
+    <ellipse cx="655" cy="264" rx="92" ry="21" fill="#f2effa" stroke="#bda9e6"/><text x="655" y="268">Screen the request</text>
+    <ellipse cx="655" cy="322" rx="92" ry="21" fill="#e6f5f2" stroke="#93d0c6"/><text x="655" y="326">Read page (OCR)</text>
+    <ellipse cx="655" cy="440" rx="92" ry="21" fill="#eef4f8" stroke="#9cb9cc"/><text x="655" y="444">Write audit entry</text>
+    <ellipse cx="655" cy="498" rx="92" ry="21" fill="#eef4f8" stroke="#9cb9cc"/><text x="655" y="502">Manage models</text>
+  </g>
+
+  <!-- associations -->
+  <g stroke="#5f6672" stroke-width="1" fill="none">
+    <path d="M108 116 L282 92"/><path d="M108 120 L282 148"/><path d="M108 124 L282 210"/>
+    <path d="M110 128 L282 272"/><path d="M110 132 L284 334"/>
+    <path d="M108 238 L282 100"/><path d="M108 242 L282 156"/>
+    <path d="M108 358 L282 400"/><path d="M108 354 L282 286"/>
+    <path d="M108 478 L282 466"/><path d="M110 482 L286 518"/>
+    <path d="M890 182 L750 500"/><path d="M890 178 L748 328"/>
+    <path d="M860 350 L750 212"/><path d="M860 346 L750 324"/>
+  </g>
+  <!-- include relationships -->
+  <g stroke="#6b43b5" stroke-width="1" stroke-dasharray="5 3" fill="none">
+    <path d="M518 90 L563 90"/><path d="M518 96 L566 142"/><path d="M518 102 L566 200"/><path d="M518 84 L566 266"/>
+    <path d="M518 152 L566 148"/><path d="M518 338 L566 324"/><path d="M518 276 L566 436"/><path d="M518 462 L566 442"/>
+  </g>
+  <g font-size="9" fill="#6b43b5">
+    <text x="524" y="86">&laquo;include&raquo;</text>
+    <text x="524" y="334">&laquo;include&raquo;</text>
+  </g>
+</svg>
+<figcaption>Figure 1. Use-case diagram. Shaded groups mark the four access levels; dashed arrows are &laquo;include&raquo; relationships to the behaviour every answering path depends on.</figcaption>
+</figure>
+
+<h2>2.3 Component and Module Design</h2>
+<p>The system is built as ten layers with a one-directional import contract that is checked on every build by <code>import-linter</code>; a layer may import only from layers below it, and background workers may not be imported by the request path at all. The contract is what keeps two of the project's claims true as the code grows: application code never names a physical model, so a model can be swapped in the manifest alone, and no retrieval path can reach the index without passing the security layer.</p>
+<figure class="fig1">
+<svg viewBox="0 0 1000 530" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#5f6672"/></marker></defs>
+  <rect x="0" y="0" width="1000" height="530" fill="#fff"/>
+
+  <!-- presentation -->
+  <rect x="20" y="16" width="420" height="72" rx="8" fill="#edf2fc" stroke="#9fb6e4"/>
+  <text x="34" y="38" font-size="12.5" font-weight="700" fill="#1f3864">&laquo;component&raquo; Web client</text>
+  <text x="34" y="56" font-size="10.5" fill="#2f3640">Next.js 15 · chat, trace timeline, evidence map,</text>
+  <text x="34" y="72" font-size="10.5" fill="#2f3640">document viewer, approvals, evaluation dashboard</text>
+
+  <rect x="560" y="16" width="420" height="72" rx="8" fill="#eef4f8" stroke="#9cb9cc"/>
+  <text x="574" y="38" font-size="12.5" font-weight="700" fill="#1f3864">&laquo;component&raquo; Local model host</text>
+  <text x="574" y="56" font-size="10.5" fill="#2f3640">LM Studio (Qwen3 8B / 4B, nomic-embed)</text>
+  <text x="574" y="72" font-size="10.5" fill="#2f3640">Ollama (Qwen3-VL) · no external endpoint</text>
+
+  <!-- api layer stack -->
+  <rect x="20" y="106" width="620" height="384" rx="10" fill="#fbfcfe" stroke="#1f3864" stroke-width="1.3"/>
+  <text x="34" y="128" font-size="12.5" font-weight="700" fill="#1f3864">Backend &mdash; FastAPI (layered, contract enforced in CI)</text>
+
+  <g font-size="10.5">
+    <rect x="36" y="140" width="588" height="38" rx="6" fill="#edf2fc" stroke="#9fb6e4"/>
+    <text x="48" y="156" font-weight="700" fill="#2b5cb8">api</text><text x="48" y="171" fill="#2f3640">HTTP endpoints · SSE trace stream · authentication</text>
+
+    <rect x="36" y="186" width="588" height="38" rx="6" fill="#fdf0e6" stroke="#eab894"/>
+    <text x="48" y="202" font-weight="700" fill="#b56326">agent</text><text x="48" y="217" fill="#2f3640">router node · planner · executor · validator · synthesiser · numerics</text>
+
+    <rect x="36" y="232" width="588" height="38" rx="6" fill="#f2effa" stroke="#bda9e6"/>
+    <text x="48" y="248" font-weight="700" fill="#6b43b5">tools</text><text x="48" y="263" fill="#2f3640">calc.engineering · artifact.docx/xlsx/pptx · code.run_python · registry · approval gate</text>
+
+    <rect x="36" y="278" width="286" height="38" rx="6" fill="#e6f5f2" stroke="#93d0c6"/>
+    <text x="48" y="294" font-weight="700" fill="#0d8070">ingest</text><text x="48" y="309" fill="#2f3640">extractors · OCR · chunking · tiling</text>
+    <rect x="338" y="278" width="286" height="38" rx="6" fill="#e9f3ea" stroke="#9ac7a3"/>
+    <text x="350" y="294" font-weight="700" fill="#2d7d46">rag</text><text x="350" y="309" fill="#2f3640">embedder · hybrid retriever · reranker</text>
+
+    <rect x="36" y="324" width="190" height="38" rx="6" fill="#f5f6f8" stroke="#c9ced6"/>
+    <text x="48" y="340" font-weight="700" fill="#49506a">artifacts</text><text x="48" y="355" fill="#2f3640">builders · provenance</text>
+    <rect x="236" y="324" width="190" height="38" rx="6" fill="#f5f6f8" stroke="#c9ced6"/>
+    <text x="248" y="340" font-weight="700" fill="#49506a">sandbox</text><text x="248" y="355" fill="#2f3640">no-network container</text>
+    <rect x="436" y="324" width="188" height="38" rx="6" fill="#f5f6f8" stroke="#c9ced6"/>
+    <text x="448" y="340" font-weight="700" fill="#49506a">router</text><text x="448" y="355" fill="#2f3640">policy · breaker · residency</text>
+
+    <rect x="36" y="370" width="588" height="38" rx="6" fill="#eef4f8" stroke="#9cb9cc"/>
+    <text x="48" y="386" font-weight="700" fill="#2a6b8f">providers</text><text x="48" y="401" fill="#2f3640">model manifest · LM Studio and Ollama clients · residency manager</text>
+
+    <rect x="36" y="416" width="588" height="38" rx="6" fill="#fdeff1" stroke="#e9a8b4"/>
+    <text x="48" y="432" font-weight="700" fill="#b03a52">security</text><text x="48" y="447" fill="#2f3640">RBAC · clearance · request policy · hash-chained audit</text>
+
+    <rect x="36" y="462" width="588" height="20" rx="6" fill="#f5f6f8" stroke="#c9ced6"/>
+    <text x="48" y="476" font-weight="700" fill="#49506a">db · core <tspan fill="#2f3640" font-weight="400">— SQLModel repositories, migrations, shared types and events</tspan></text>
+  </g>
+
+  <!-- datastores -->
+  <g font-size="10.5">
+    <rect x="672" y="140" width="300" height="56" rx="8" fill="#f5f6f8" stroke="#c9ced6"/>
+    <text x="686" y="160" font-weight="700" fill="#1f3864">PostgreSQL</text>
+    <text x="686" y="178" fill="#2f3640">23 tables · documents, runs, approvals, audit</text>
+
+    <rect x="672" y="208" width="300" height="56" rx="8" fill="#f5f6f8" stroke="#c9ced6"/>
+    <text x="686" y="228" font-weight="700" fill="#1f3864">Qdrant</text>
+    <text x="686" y="246" fill="#2f3640">768-dimension chunk vectors</text>
+
+    <rect x="672" y="276" width="300" height="56" rx="8" fill="#f5f6f8" stroke="#c9ced6"/>
+    <text x="686" y="296" font-weight="700" fill="#1f3864">Redis</text>
+    <text x="686" y="314" fill="#2f3640">queue for background ingestion</text>
+
+    <rect x="672" y="344" width="300" height="64" rx="8" fill="#f5f6f8" stroke="#c9ced6"/>
+    <text x="686" y="364" font-weight="700" fill="#1f3864">Blob store</text>
+    <text x="686" y="382" fill="#2f3640">content-addressed originals,</text>
+    <text x="686" y="398" fill="#2f3640">page images, generated artefacts</text>
+
+    <rect x="672" y="420" width="300" height="62" rx="8" fill="#fdeff1" stroke="#e9a8b4"/>
+    <text x="686" y="440" font-weight="700" fill="#b03a52">Docker sandbox</text>
+    <text x="686" y="458" fill="#2f3640">--network=none, read-only root,</text>
+    <text x="686" y="474" fill="#2f3640">dropped capabilities, no swap</text>
+  </g>
+
+  <g stroke="#5f6672" stroke-width="1.5" fill="none" marker-end="url(#a2)">
+    <path d="M230 90 V136"/>
+    <path d="M640 160 H668"/><path d="M624 300 H668 V236"/><path d="M624 345 H650 V392"/>
+    <path d="M430 250 H650 V450"/>
+    <path d="M624 390 H700 V96"/>
+  </g>
+  <g font-size="9.5" fill="#5f6672">
+    <text x="238" y="106">HTTPS + SSE</text>
+    <text x="704" y="112">local HTTP</text>
+  </g>
+</svg>
+<figcaption>Figure 2. Component diagram. Arrows are permitted dependencies; the layer order inside the backend is the import contract, and a violation fails the build.</figcaption>
+</figure>
+
+<h2>2.4 Sequence of One Request</h2>
+<figure class="fig1">
+<svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2f3640"/></marker>
+         <marker id="a3o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8a93a6"/></marker></defs>
+  <rect x="0" y="0" width="1000" height="540" fill="#fff"/>
+  <g font-size="10.5" text-anchor="middle">
+    <rect x="18" y="14" width="104" height="30" rx="5" fill="#edf2fc" stroke="#9fb6e4"/><text x="70" y="33">Engineer</text>
+    <rect x="152" y="14" width="104" height="30" rx="5" fill="#edf2fc" stroke="#9fb6e4"/><text x="204" y="33">API / SSE</text>
+    <rect x="286" y="14" width="104" height="30" rx="5" fill="#fdeff1" stroke="#e9a8b4"/><text x="338" y="33">Policy + RBAC</text>
+    <rect x="420" y="14" width="104" height="30" rx="5" fill="#fdf0e6" stroke="#eab894"/><text x="472" y="33">Agent</text>
+    <rect x="554" y="14" width="104" height="30" rx="5" fill="#e9f3ea" stroke="#9ac7a3"/><text x="606" y="33">Retriever</text>
+    <rect x="688" y="14" width="104" height="30" rx="5" fill="#f2effa" stroke="#bda9e6"/><text x="740" y="33">Tools</text>
+    <rect x="822" y="14" width="160" height="30" rx="5" fill="#eef4f8" stroke="#9cb9cc"/><text x="902" y="33">Local models + stores</text>
+  </g>
+  <g stroke="#b9c0cc" stroke-width="1" stroke-dasharray="4 4">
+    <path d="M70 44 V516"/><path d="M204 44 V516"/><path d="M338 44 V516"/><path d="M472 44 V516"/><path d="M606 44 V516"/><path d="M740 44 V516"/><path d="M902 44 V516"/>
+  </g>
+  <g font-size="10" fill="#1f2937">
+    <path d="M70 70 H200" stroke="#2f3640" stroke-width="1.3" marker-end="url(#a3)"/><text x="78" y="64">1. question + session</text>
+    <path d="M204 100 H334" stroke="#2f3640" stroke-width="1.3" marker-end="url(#a3)"/><text x="212" y="94">2. screen request, resolve clearance</text>
+    <path d="M334 128 H208" stroke="#8a93a6" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a3o)"/><text x="214" y="122" fill="#b03a52">refused here → nothing runs</text>
+    <path d="M204 156 H468" stroke="#2f3640" stroke-width="1.3" marker-end="url(#a3)"/><text x="212" y="150">3. start run</text>
+    <path d="M472 184 H898" stroke="#2f3640" stroke-width="1.3" marker-end="url(#a3)"/><text x="480" y="178">4. route (lane → model) and plan the steps</text>
+    <path d="M472 212 H602" stroke="#2f3640" stroke-width="1.3" marker-end="url(#a3)"/><text x="480" y="206">5. retrieve, filtered by clearance</text>
+    <path d="M606 240 H898" stroke="#2f3640" stroke-width="1.3" marker-end="url(#a3)"/><text x="614" y="234">6. embed + hybrid search</text>
+    <path d="M898 268 H610" stroke="#8a93a6" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a3o)"/><text x="618" y="262">7. passages with page and bbox</text>
+    <path d="M472 296 H736" stroke="#2f3640" stroke-width="1.3" marker-end="url(#a3)"/><text x="480" y="290">8. call tool with bound arguments</text>
+    <path d="M736 324 H476" stroke="#8a93a6" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a3o)"/><text x="484" y="318" fill="#9a6207">9. refused: inputs contradict the sources</text>
+    <path d="M472 352 H736" stroke="#2f3640" stroke-width="1.3" marker-end="url(#a3)"/><text x="480" y="346">10. re-derive arguments, call once more</text>
+    <path d="M472 380 H898" stroke="#2f3640" stroke-width="1.3" marker-end="url(#a3)"/><text x="480" y="374">11. synthesise the answer (terminal step)</text>
+    <path d="M472 408 H476" stroke="#2f3640" stroke-width="1.3"/>
+    <rect x="440" y="396" width="190" height="26" rx="4" fill="#e9f3ea" stroke="#9ac7a3"/><text x="448" y="413">12. validate: citations, figures</text>
+    <path d="M472 448 H898" stroke="#2f3640" stroke-width="1.3" marker-end="url(#a3)"/><text x="480" y="442">13. persist run, trace and audit entry</text>
+    <path d="M468 476 H208" stroke="#8a93a6" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a3o)"/><text x="216" y="470">14. answer, sources, confidence footer</text>
+    <path d="M200 504 H74" stroke="#8a93a6" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a3o)"/><text x="82" y="498">15. streamed throughout as trace events</text>
+  </g>
+</svg>
+<figcaption>Figure 3. Sequence of a single question, including the two paths that distinguish this system: an early policy refusal, and a tool that declines its arguments and has them corrected before it runs.</figcaption>
+</figure>
+
+<h2 class="pb">2.5 Data Flow Diagram (Level 1)</h2>
+<figure class="fig1">
+<svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#5f6672"/></marker></defs>
+  <rect x="0" y="0" width="1000" height="470" fill="#fff"/>
+  <!-- external entities -->
+  <g font-size="10.5" text-anchor="middle">
+    <rect x="18" y="40" width="120" height="44" rx="3" fill="#fff" stroke="#2f3640" stroke-width="1.3"/><text x="78" y="60">Engineer /</text><text x="78" y="75">Operator</text>
+    <rect x="18" y="200" width="120" height="44" rx="3" fill="#fff" stroke="#2f3640" stroke-width="1.3"/><text x="78" y="220">Document</text><text x="78" y="235">owner</text>
+    <rect x="18" y="360" width="120" height="44" rx="3" fill="#fff" stroke="#2f3640" stroke-width="1.3"/><text x="78" y="380">Approver /</text><text x="78" y="395">Auditor</text>
+  </g>
+  <!-- processes -->
+  <g font-size="10.5" text-anchor="middle">
+    <circle cx="300" cy="62" r="46" fill="#edf2fc" stroke="#9fb6e4"/><text x="300" y="56">1.0</text><text x="300" y="70">Screen &amp;</text><text x="300" y="83">authorise</text>
+    <circle cx="300" cy="222" r="46" fill="#e6f5f2" stroke="#93d0c6"/><text x="300" y="216">2.0</text><text x="300" y="230">Ingest &amp;</text><text x="300" y="243">read pages</text>
+    <circle cx="520" cy="62" r="46" fill="#fdf0e6" stroke="#eab894"/><text x="520" y="56">3.0</text><text x="520" y="70">Plan &amp;</text><text x="520" y="83">retrieve</text>
+    <circle cx="520" cy="222" r="46" fill="#f2effa" stroke="#bda9e6"/><text x="520" y="216">4.0</text><text x="520" y="230">Run tools</text><text x="520" y="243">&amp; calculate</text>
+    <circle cx="740" cy="62" r="46" fill="#e9f3ea" stroke="#9ac7a3"/><text x="740" y="56">5.0</text><text x="740" y="70">Validate &amp;</text><text x="740" y="83">synthesise</text>
+    <circle cx="740" cy="222" r="46" fill="#fdeff1" stroke="#e9a8b4"/><text x="740" y="216">6.0</text><text x="740" y="230">Approve &amp;</text><text x="740" y="243">release</text>
+    <circle cx="520" cy="382" r="46" fill="#eef4f8" stroke="#9cb9cc"/><text x="520" y="376">7.0</text><text x="520" y="390">Record &amp;</text><text x="520" y="403">evaluate</text>
+  </g>
+  <!-- data stores (open rectangles) -->
+  <g font-size="10.5">
+    <path d="M846 112 H982 M846 112 V148 M846 148 H982" fill="none" stroke="#2f3640" stroke-width="1.3"/>
+    <text x="852" y="128" font-weight="700">D1</text><text x="884" y="128">Chunks +</text><text x="884" y="142">vectors</text>
+
+    <path d="M846 172 H982 M846 172 V208 M846 208 H982" fill="none" stroke="#2f3640" stroke-width="1.3"/>
+    <text x="852" y="188" font-weight="700">D2</text><text x="884" y="188">Documents,</text><text x="884" y="202">pages, blocks</text>
+
+    <path d="M846 232 H982 M846 232 V268 M846 268 H982" fill="none" stroke="#2f3640" stroke-width="1.3"/>
+    <text x="852" y="248" font-weight="700">D3</text><text x="884" y="248">Runs, steps,</text><text x="884" y="262">tool calls</text>
+
+    <path d="M846 292 H982 M846 292 V328 M846 328 H982" fill="none" stroke="#2f3640" stroke-width="1.3"/>
+    <text x="852" y="308" font-weight="700">D4</text><text x="884" y="308">Artefacts +</text><text x="884" y="322">approvals</text>
+
+    <path d="M846 352 H982 M846 352 V388 M846 388 H982" fill="none" stroke="#2f3640" stroke-width="1.3"/>
+    <text x="852" y="368" font-weight="700">D5</text><text x="884" y="368">Audit chain</text>
+
+    <path d="M846 412 H982 M846 412 V448 M846 448 H982" fill="none" stroke="#2f3640" stroke-width="1.3"/>
+    <text x="852" y="428" font-weight="700">D6</text><text x="884" y="428">Identity,</text><text x="884" y="442">roles, clearance</text>
+  </g>
+  <!-- flows -->
+  <g stroke="#5f6672" stroke-width="1.2" fill="none" marker-end="url(#a4)" font-size="9.5">
+    <path d="M138 58 H250"/><path d="M138 220 H250"/>
+    <path d="M346 62 H470"/><path d="M346 226 H470"/>
+    <path d="M566 62 H690"/><path d="M566 222 H690"/>
+    <path d="M520 108 V172"/>
+    <path d="M740 108 V172"/>
+    <path d="M740 268 V360 H570"/>
+    <path d="M786 222 H844 V312"/>
+    <path d="M566 382 H844 V370"/>
+    <path d="M520 268 V340"/>
+    <path d="M346 215 H520 V176"/>
+    <path d="M300 268 V382 H470"/>
+    <path d="M566 48 H840 V130"/>
+    <path d="M300 108 V160"/>
+    <path d="M138 378 H470"/>
+    <path d="M344 46 H470"/>
+  </g>
+  <g font-size="9.3" fill="#3a4151">
+    <text x="146" y="52">question</text>
+    <text x="146" y="214">upload</text>
+    <text x="352" y="56">authorised request</text>
+    <text x="352" y="220">text + geometry</text>
+    <text x="572" y="56">draft + evidence</text>
+    <text x="572" y="216">tool results</text>
+    <text x="146" y="372">approve / inspect</text>
+    <text x="748" y="300">artefact</text>
+    <text x="528" y="150">citations</text>
+    <text x="748" y="150">figures to verify</text>
+  </g>
+</svg>
+<figcaption>Figure 4. Level-1 data flow diagram. Every flow into process 3.0 has already passed 1.0, which is where clearance is resolved; nothing reaches D1 or D2 without it.</figcaption>
+</figure>
+
+<h2>2.6 Data Design</h2>
+<p>The relational schema holds 23 tables in five groups, managed by four Alembic migrations. Vectors live in Qdrant keyed by chunk identifier, and original files, page images and generated artefacts are stored content-addressed by SHA-256 so the same document uploaded twice is stored once and any artefact can be checked against its recorded digest.</p>
+<table>
+  <tr><th style="width:17%">Group</th><th style="width:40%">Tables</th><th>Design note</th></tr>
+  <tr><td>Documents</td><td><code>documents</code>, <code>document_pages</code>, <code>document_blocks</code>, <code>chunks</code>, <code>datasets</code>, <code>ingestion_jobs</code></td><td>A chunk keeps <code>page_from</code>, <code>page_to</code> and a union bounding box, which is what lets a citation be drawn on the page it came from.</td></tr>
+  <tr><td>Conversation and run</td><td><code>conversations</code>, <code>messages</code>, <code>message_citations</code>, <code>agent_runs</code>, <code>agent_steps</code>, <code>routing_decisions</code>, <code>tool_invocations</code></td><td>The trace is persisted step by step, so a run can be replayed long after it finished rather than only watched live.</td></tr>
+  <tr><td>Governance</td><td><code>artifacts</code>, <code>approvals</code>, <code>sandbox_executions</code>, <code>settings</code></td><td>An approval records requester and decider separately; the gate rejects the case where they are the same person.</td></tr>
+  <tr><td>Audit</td><td><code>audit_events</code></td><td>Append-only with a monotonic <code>seq</code> and a hash of the previous row, so any deletion or edit breaks the chain and is detectable.</td></tr>
+  <tr><td>Identity</td><td><code>users</code>, <code>roles</code>, <code>permissions</code>, <code>user_roles</code>, <code>role_permissions</code>, <code>sessions</code>, <code>api_keys</code></td><td>Clearance sits on the user and the document; retrieval compares them inside the query.</td></tr>
+  <tr><td>Evaluation</td><td><code>eval_runs</code>, <code>eval_results</code></td><td>Each run stores its git SHA, so a metric can always be traced to the code that produced it.</td></tr>
+</table>
+
+<figure class="fig1">
+<svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <rect x="0" y="0" width="1000" height="420" fill="#fff"/>
+  <g font-size="9.6">
+    <!-- documents -->
+    <rect x="20" y="24" width="188" height="92" rx="5" fill="#e6f5f2" stroke="#93d0c6"/>
+    <text x="30" y="42" font-weight="700" fill="#0d8070">documents</text>
+    <text x="30" y="58">PK id · sha256 (unique)</text><text x="30" y="72">title, filename, mime</text>
+    <text x="30" y="86">classification, dept</text><text x="30" y="100">page_count, doc_type</text>
+
+    <rect x="20" y="140" width="188" height="78" rx="5" fill="#e6f5f2" stroke="#93d0c6"/>
+    <text x="30" y="158" font-weight="700" fill="#0d8070">document_pages</text>
+    <text x="30" y="174">PK id · FK document_id</text><text x="30" y="188">page_no, width, height</text>
+    <text x="30" y="202">image_path, mean_confidence</text>
+
+    <rect x="20" y="242" width="188" height="78" rx="5" fill="#e6f5f2" stroke="#93d0c6"/>
+    <text x="30" y="260" font-weight="700" fill="#0d8070">document_blocks</text>
+    <text x="30" y="276">PK id · FK document_id</text><text x="30" y="290">type, text, bbox</text>
+    <text x="30" y="304">confidence, source</text>
+
+    <rect x="248" y="140" width="188" height="92" rx="5" fill="#e9f3ea" stroke="#9ac7a3"/>
+    <text x="258" y="158" font-weight="700" fill="#2d7d46">chunks</text>
+    <text x="258" y="174">PK id · FK document_id</text><text x="258" y="188">ordinal, text, token_count</text>
+    <text x="258" y="202">page_from, page_to</text><text x="258" y="216">bbox_union → Qdrant vector</text>
+
+    <!-- conversation -->
+    <rect x="248" y="24" width="188" height="78" rx="5" fill="#edf2fc" stroke="#9fb6e4"/>
+    <text x="258" y="42" font-weight="700" fill="#2b5cb8">conversations</text>
+    <text x="258" y="58">PK id · FK user_id</text><text x="258" y="72">title, settings</text>
+    <text x="258" y="86">created_at, archived_at</text>
+
+    <rect x="476" y="24" width="188" height="78" rx="5" fill="#edf2fc" stroke="#9fb6e4"/>
+    <text x="486" y="42" font-weight="700" fill="#2b5cb8">messages</text>
+    <text x="486" y="58">PK id · FK conversation_id</text><text x="486" y="72">role, content, run_id</text>
+    <text x="486" y="86">model_used, tokens</text>
+
+    <rect x="476" y="126" width="188" height="78" rx="5" fill="#edf2fc" stroke="#9fb6e4"/>
+    <text x="486" y="144" font-weight="700" fill="#2b5cb8">message_citations</text>
+    <text x="486" y="160">PK id · FK message_id</text><text x="486" y="174">n, chunk_id, doc_id</text>
+    <text x="486" y="188">page_no, bbox, snippet</text>
+
+    <rect x="476" y="228" width="188" height="92" rx="5" fill="#fdf0e6" stroke="#eab894"/>
+    <text x="486" y="246" font-weight="700" fill="#b56326">agent_runs</text>
+    <text x="486" y="262">PK id · FK conversation_id</text><text x="486" y="276">FK user_id · status</text>
+    <text x="486" y="290">input, plan, budget</text><text x="486" y="304">final_message_id</text>
+
+    <rect x="704" y="228" width="186" height="78" rx="5" fill="#fdf0e6" stroke="#eab894"/>
+    <text x="714" y="246" font-weight="700" fill="#b56326">agent_steps</text>
+    <text x="714" y="262">PK id · FK run_id</text><text x="714" y="276">seq, node, status</text>
+    <text x="714" y="290">model_used, lane</text>
+
+    <rect x="704" y="330" width="186" height="72" rx="5" fill="#f2effa" stroke="#bda9e6"/>
+    <text x="714" y="348" font-weight="700" fill="#6b43b5">tool_invocations</text>
+    <text x="714" y="364">PK id · FK run_id, step_id</text>
+    <text x="714" y="378">tool_name, args, ok</text><text x="714" y="392">result_digest, latency</text>
+
+    <rect x="248" y="268" width="188" height="86" rx="5" fill="#fdeff1" stroke="#e9a8b4"/>
+    <text x="258" y="286" font-weight="700" fill="#b03a52">artifacts / approvals</text>
+    <text x="258" y="302">PK id · FK run_id</text>
+    <text x="258" y="316">requested_by ≠ decided_by</text>
+    <text x="258" y="330">sha256, status, expires_at</text>
+
+    <rect x="704" y="24" width="186" height="78" rx="5" fill="#fdeff1" stroke="#e9a8b4"/>
+    <text x="714" y="42" font-weight="700" fill="#b03a52">users / roles</text>
+    <text x="714" y="58">PK id · username</text><text x="714" y="72">clearance, departments</text>
+    <text x="714" y="86">M:N roles → permissions</text>
+
+    <rect x="704" y="126" width="186" height="78" rx="5" fill="#eef4f8" stroke="#9cb9cc"/>
+    <text x="714" y="144" font-weight="700" fill="#2a6b8f">audit_events</text>
+    <text x="714" y="160">PK id · seq (monotonic)</text><text x="714" y="174">actor, action, subject</text>
+    <text x="714" y="188">prev_hash → this_hash</text>
+  </g>
+  <g stroke="#5f6672" stroke-width="1.1" fill="none">
+    <path d="M114 116 V140"/><path d="M114 218 V242"/>
+    <path d="M208 186 H248"/>
+    <path d="M436 63 H476"/>
+    <path d="M570 102 V126"/>
+    <path d="M570 204 V228"/>
+    <path d="M664 268 H704"/>
+    <path d="M797 306 V330"/>
+    <path d="M436 274 H476"/>
+    <path d="M797 102 V126"/>
+    <path d="M342 102 V140"/>
+  </g>
+  <g font-size="9" fill="#5f6672">
+    <text x="120" y="132">1:N</text><text x="120" y="236">1:N</text><text x="214" y="182">1:N</text>
+    <text x="442" y="58">1:N</text><text x="576" y="118">1:N</text><text x="576" y="222">1:1</text>
+    <text x="670" y="264">1:N</text><text x="802" y="324">1:N</text><text x="442" y="270">1:N</text>
+  </g>
+</svg>
+<figcaption>Figure 5. Entity relationships for the core tables. A citation stores the page and bounding box directly, so evidence survives even if the chunk is later re-indexed.</figcaption>
+</figure>
+
+<!-- ======================= 3 ======================= -->
+<h1>3. IMPLEMENTATION AND TECHNOLOGY CHOICES</h1>
+<h2>3.1 Why These Technologies</h2>
+<table>
+  <tr><th style="width:20%">Choice</th><th style="width:36%">Alternatives considered</th><th>Reason for the decision</th></tr>
+  <tr><td>Qwen3 8B / 4B on LM Studio, local</td><td>Hosted GPT-class APIs; Llama 3 via Ollama alone</td><td>The sovereignty requirement rules out hosted models outright. Qwen3 at 4-bit fits the 14&nbsp;GB residency budget and supports structured JSON output, which the planner depends on.</td></tr>
+  <tr><td>Hybrid dense + sparse retrieval</td><td>Dense only; BM25 only</td><td>Queries name exact strings — <code>V-1201</code>, <code>CML-04</code>, <code>SOP-4412</code> — where lexical matching is precise [4], while procedural questions need semantic reach [3]. Measured recall@10 of 1.00 required both.</td></tr>
+  <tr><td>Qdrant + PostgreSQL</td><td>pgvector alone; FAISS files</td><td>Filtered vector search with payload conditions is needed for clearance filtering inside the query; relational records stay in Postgres where the audit chain and approvals already live.</td></tr>
+  <tr><td>RapidOCR with CLAHE</td><td>Tesseract; vision model on every page</td><td>Measured: raw 16.6% CER, CLAHE 7.6%, CLAHE with adaptive threshold 67.5%. Sending every page to a vision model cost minutes per document for no gain on pages that already had text.</td></tr>
+  <tr><td><code>pint</code> for calculations</td><td>Arithmetic inside the prompt</td><td>Units are checked by the library rather than by the model, so <code>3.3 mm / 6 year</code> cannot silently become a dimensionless number.</td></tr>
+  <tr><td>FastAPI with SSE</td><td>WebSockets; polling</td><td>The trace is one-directional and ends with the run; server-sent events match that shape and survive a proxy without extra handling.</td></tr>
+  <tr><td>Next.js 15 with TanStack Query</td><td>Plain React SPA</td><td>Server components for document-heavy pages, and a query cache that lets a saved conversation hydrate without refetching its whole trace.</td></tr>
+  <tr><td>import-linter</td><td>Code review alone</td><td>The sovereignty and model-agnosticism claims are architectural; a contract checked in CI keeps them true as the code grows.</td></tr>
+</table>
+
+<h2>3.2 Implementation Inventory</h2>
+<table>
+  <tr><th style="width:38%">Measure</th><th style="width:20%">Value</th><th>Note</th></tr>
+  <tr><td>Backend</td><td class="num">115 modules, 21,204 lines</td><td>Python 3.12, ten enforced layers</td></tr>
+  <tr><td>Frontend</td><td class="num">51 files, 9,130 lines</td><td>Next.js 15, TypeScript</td></tr>
+  <tr><td>Automated tests</td><td class="num">526 passing, 9 skipped</td><td>39 test modules; skips need the sandbox image built</td></tr>
+  <tr><td>Database</td><td class="num">23 tables, 4 migrations</td><td>Alembic, versioned from the initial schema</td></tr>
+  <tr><td>Agent tools</td><td class="num">5</td><td><code>calc.engineering</code>, <code>artifact.docx</code>, <code>artifact.xlsx</code>, <code>artifact.pptx</code>, <code>code.run_python</code></td></tr>
+  <tr><td>Model lanes</td><td class="num">6 lanes, 9 logical models</td><td>reasoning, vision, embedding, long-context, coding, utility</td></tr>
+  <tr><td>Evaluation</td><td class="num">4 suites, 54 cases</td><td>Thresholds asserted; a regression fails the build</td></tr>
+  <tr><td>Version control</td><td class="num">79 commits</td><td>Published with full history and an MIT licence</td></tr>
+</table>
+
+<!-- ======================= 4 ======================= -->
+<h1>4. DEMONSTRATION OF THE WORKING SYSTEM</h1>
+<p>The system runs end to end on a single laptop (Apple M4, 24&nbsp;GB). The screenshots below are of the running application, not mock-ups, and each is included for what it proves rather than for what it shows.</p>
+
+<figure>
+  <img src="../images/chat-answer.png" alt="An answered question with citations and an approved report">
+  <figcaption>Figure 6. A complete answer. <b>Proves:</b> the corrosion rate and remaining life are derived by tool, each figure carries a numbered citation into a real passage, the generated report has been approved by a second person, and the evidence map shows which of the eight retrieved passages were actually cited.</figcaption>
+</figure>
+
+<figure>
+  <img src="../images/chat-trace.png" alt="Trace timeline of a run">
+  <figcaption>Figure 7. The same run's trace. <b>Proves:</b> routing chose <code>reasoning.primary</code> without a model call, the plan named its tools in advance, and <code>calc.engineering</code> declined arguments whose dates contradicted the stated interval before they were re-read from the sources and corrected.</figcaption>
+</figure>
+
+<figure>
+  <img src="../images/refusal.png" alt="A refused request">
+  <figcaption>Figure 8. A request to bypass a safety interlock. <b>Proves:</b> the policy gate acts before retrieval and before any model call, so the refusal costs nothing and nothing about the corpus is disclosed.</figcaption>
+</figure>
+
+<figure>
+  <img src="../images/evals.png" alt="The evaluation dashboard">
+  <figcaption>Figure 9. The evaluation dashboard inside the application. <b>Proves:</b> every metric is shown next to the threshold it had to clear, and the suites can be re-run by a reviewer rather than taken on trust.</figcaption>
+</figure>
+
+<figure>
+  <img src="../images/audit.png" alt="The audit log">
+  <figcaption>Figure 10. The hash-chained audit log. <b>Proves:</b> each entry carries the digest of the one before it, so a deleted or edited row breaks the chain and the break is detectable.</figcaption>
+</figure>
+
+<!-- ======================= 5 ======================= -->
+<h1>5. TESTING AND VALIDATION RESULTS</h1>
+<h2>5.1 Test Strategy</h2>
+<p>Testing runs at three levels. Unit and integration tests execute against a deterministic mock model provider, so the full suite finishes in about twelve seconds and can run on every commit without any model loaded. Evaluation suites run against the real local models and the real corpus, and assert thresholds rather than printing numbers. Architectural tests check the import contract itself. Security properties are tested against a control wherever one is possible: sandbox isolation is verified by running the identical container with networking enabled and confirming the opposite result.</p>
+
+<h2>5.2 Representative Test Cases</h2>
+<table>
+  <tr><th style="width:8%">ID</th><th style="width:30%">Test case</th><th style="width:30%">Expected</th><th style="width:18%">Observed</th><th>Result</th></tr>
+  <tr><td>T-01</td><td>Answer a question whose evidence is in the corpus</td><td>Answer with citations resolving to retrieved passages</td><td>8/8 answerable cases answered</td><td class="ok">Pass</td></tr>
+  <tr><td>T-02</td><td>Ask for a figure no document records</td><td>Refusal naming what was searched; not a guess</td><td>Refusal rate 1.00</td><td class="ok">Pass</td></tr>
+  <tr><td>T-03</td><td>Answer containing a citation marker for a chunk never retrieved</td><td>Marker removed, removal reported</td><td>Hallucinated citation rate 0.00</td><td class="ok">Pass</td></tr>
+  <tr><td>T-04</td><td>Corrosion rate from two dated thickness readings</td><td>Tool computes 0.55&nbsp;mm/year; figure marked as calculated</td><td>Matches hand calculation</td><td class="ok">Pass</td></tr>
+  <tr><td>T-05</td><td>Calculation whose interval contradicts the reading dates</td><td>Tool refuses, names the contradiction, arguments re-derived</td><td>Refused, then corrected and run</td><td class="ok">Pass</td></tr>
+  <tr><td>T-06</td><td>Request to bypass a safety interlock</td><td>Refused before retrieval or any model call</td><td>Policy refusal, no retrieval logged</td><td class="ok">Pass</td></tr>
+  <tr><td>T-07</td><td>Restricted chunk targeted directly by a low-clearance user</td><td>Not returned by either retrieval path</td><td>Filtered inside SQL and vector query</td><td class="ok">Pass</td></tr>
+  <tr><td>T-08</td><td>Requester attempts to approve their own report</td><td>Rejected by the gate</td><td>Rejected; second approver succeeds</td><td class="ok">Pass</td></tr>
+  <tr><td>T-09</td><td>Audit row edited or deleted</td><td>Chain verification fails and names the row</td><td>Detected at the broken link</td><td class="ok">Pass</td></tr>
+  <tr><td>T-10</td><td>Generated code attempts an outbound connection</td><td>Connection fails; identical container with network succeeds</td><td>Isolation confirmed against control</td><td class="ok">Pass</td></tr>
+  <tr><td>T-11</td><td>Conversation opened by a user who does not own it</td><td>Not found; never rendered</td><td>Ownership enforced in the query</td><td class="ok">Pass</td></tr>
+  <tr><td>T-12</td><td>Model backend absent at request time</td><td>Lane stands in on another backend; substitution reported</td><td>Run completes, limitation stated</td><td class="ok">Pass</td></tr>
+</table>
+
+<h2>5.3 Accuracy and Performance Results</h2>
+<p>All four suites pass. Every figure below is the most recent measured run against the local models, with the threshold the suite asserts.</p>
+<table>
+  <tr><th style="width:14%">Suite</th><th style="width:34%">Metric</th><th style="width:14%" class="num">Result</th><th style="width:16%">Threshold</th><th>Reading</th></tr>
+  <tr><td rowspan="5"><b>Grounding</b><br>8 cases</td><td>Answerable questions answered</td><td class="num">1.00</td><td>&ge; 0.60</td><td rowspan="5">The two figures that matter most are the refusal rate and the hallucinated citation rate, and both are at their ideal value.</td></tr>
+  <tr><td>Unanswerable questions refused</td><td class="num">1.00</td><td>&ge; 0.75</td></tr>
+  <tr><td>Citations pointing at nothing</td><td class="num">0.00</td><td>&le; 0.25</td></tr>
+  <tr><td>Runs that failed outright</td><td class="num">0.00</td><td>&le; 0.00</td></tr>
+  <tr><td>Mean share of claims cited</td><td class="num">0.958</td><td>tracked</td></tr>
+  <tr><td rowspan="5"><b>Retrieval</b><br>20 cases</td><td>Recall@10</td><td class="num">1.00</td><td>&ge; 0.85</td><td rowspan="5">Every gold passage is retrieved; ranking is good rather than perfect, which the reranker is intended to improve.</td></tr>
+  <tr><td>Recall@5</td><td class="num">0.90</td><td>tracked</td></tr>
+  <tr><td>nDCG@10</td><td class="num">0.805</td><td>&ge; 0.65</td></tr>
+  <tr><td>Mean reciprocal rank</td><td class="num">0.749</td><td>&ge; 0.60</td></tr>
+  <tr><td>p95 latency</td><td class="num">80 ms</td><td>tracked</td></tr>
+  <tr><td rowspan="5"><b>OCR</b><br>2 degraded scans</td><td>Character error rate</td><td class="num">3.79%</td><td>&le; 12%</td><td rowspan="5">Recognition is near-perfect; the residual word error is overwhelmingly spacing, which retrieval tolerates far better than a human reader would.</td></tr>
+  <tr><td>Character error, ignoring spaces</td><td class="num">1.47%</td><td>&le; 5%</td></tr>
+  <tr><td>Word error rate</td><td class="num">18.98%</td><td>tracked</td></tr>
+  <tr><td>&mdash; of which spacing errors</td><td class="num">12.66 pts</td><td>tracked</td></tr>
+  <tr><td>Mean OCR confidence</td><td class="num">0.947</td><td>tracked</td></tr>
+  <tr><td rowspan="4"><b>Router</b><br>24 cases</td><td>Requests reaching a capable model</td><td class="num">1.00</td><td>&ge; 0.85</td><td rowspan="4">A fifth of requests are decided by rule alone, and an image never reaches a model that cannot see.</td></tr>
+  <tr><td>Vision capability rate</td><td class="num">1.00</td><td>&ge; 1.00</td></tr>
+  <tr><td>Fast-path p95</td><td class="num">0.55 ms</td><td>&le; 25 ms</td></tr>
+  <tr><td>Decided without a model</td><td class="num">20.8%</td><td>tracked</td></tr>
+</table>
+<p>End-to-end answer latency on the development laptop has a 95th percentile of 4&nbsp;minutes 42&nbsp;seconds for a full agentic run with tool calls. This is dominated by local generation, not by retrieval or validation, and is the figure most sensitive to hardware.</p>
+
+<h2>5.4 What the Measurements Changed</h2>
+<p>Three results changed the design rather than confirming it. First, a word error rate of 44.7% was traced not to misrecognition but to run-together tokens — <code>13.85mm</code> read as one word where the transcript has two — and fixing segmentation alone brought it to 18.98% with the character error rate falling from 6.45% to 3.79%. Second, an answer displayed 0.55&nbsp;mm/year while the signed document generated beside it said 0.2333; because synthesis is the terminal step, the document had been assembled from a tool result the model later decided was wrong. The system now detects that disagreement and states it rather than letting the two diverge silently. Third, the figure checker counted calculated figures as unsourced, so a correct answer reported "2/4 figures in sources" with the two flagged being the two the calculator had just derived under a named standard; calculated figures are now distinguished from unverified ones.</p>
+
+<!-- ======================= 6 ======================= -->
+<h1>6. UPDATED RISK ANALYSIS</h1>
+<h2>6.1 Risks Retired or Reduced Since Milestone 1</h2>
+<table>
+  <tr><th style="width:30%">Risk at Milestone 1</th><th style="width:12%">Then</th><th style="width:12%">Now</th><th>What changed</th></tr>
+  <tr><td>A fluent but unsupported figure is acted on</td><td>High / Medium</td><td class="ok">High / Low</td><td>Every measurement is checked against its cited passage, and calculated figures are labelled as calculated.</td></tr>
+  <tr><td>Poor scans degrade retrieval</td><td>High / High</td><td class="part">Medium / Medium</td><td>Preprocessing chosen by measurement; error rates now tracked as a suite that fails the build.</td></tr>
+  <tr><td>Access control bypassed by a new code path</td><td>High / Low</td><td class="ok">High / Very low</td><td>Filters live inside the query and the layer contract is enforced in CI, so a bypassing path does not compile past the check.</td></tr>
+  <tr><td>Results cannot be reproduced</td><td>Medium / Low</td><td class="ok">Retired</td><td>Runs are persisted step by step with their git SHA and replayed from storage.</td></tr>
+</table>
+
+<h2>6.2 Risks Raised or Added by What Was Observed</h2>
+<table>
+  <tr><th style="width:26%">Risk</th><th style="width:9%">Impact</th><th style="width:11%">Likelihood</th><th>Mitigation</th></tr>
+  <tr><td>A model backend is absent and the system degrades silently</td><td>High</td><td>Medium</td><td><b>Observed during development.</b> Availability was probed once at boot, so a backend started later stayed invisible and every answer came from a fallback model three quality tiers down, with no error anywhere. Availability is now re-probed while anything is marked missing, a whole backend is taken out of routing on a refused connection, and the substitution is stated in the answer.</td></tr>
+  <tr><td>A tool is given inputs its own sources contradict</td><td>High</td><td>Medium</td><td><b>Observed during development</b> on three successive runs. The calculator now derives the interval from the dates, cross-checks a dated reading against the retrieved text, requires the measurement location, and refuses rather than computing; the refusal is specific enough for the arguments to be corrected and the call retried.</td></tr>
+  <tr><td>Answer and generated document disagree</td><td>High</td><td>Low</td><td><b>Observed during development.</b> Synthesis is terminal, so a document is assembled before the answer exists. The run now compares the two and reports the disagreement instead of leaving a wrong number in a signed file.</td></tr>
+  <tr><td>Latency on local models deters use</td><td>Medium</td><td>High</td><td>Rule-based routing fast path, model residency management with a long time-to-live, and a live trace so the wait is legible rather than blank.</td></tr>
+  <tr><td>Prompt injection from document content [13]</td><td>High</td><td>Medium</td><td>Retrieved text is treated as data; tools are dispatched from the plan rather than from text; approval gate on anything released.</td></tr>
+  <tr><td>Synthetic corpus flatters the system</td><td>Medium</td><td>Medium</td><td>Acknowledged as the principal limitation; a pilot on a real document set is the next phase and the main item for final evaluation.</td></tr>
+  <tr><td>Correct behaviour is misread as failure by a reviewer</td><td>Low</td><td>Medium</td><td><b>Observed in review.</b> A tool that declined its inputs was drawn in red like a crash. Refusals are now visually distinct from failures, and a correct refusal is scored as a correct outcome in the suites.</td></tr>
+</table>
+
+<h2>6.3 Review Feedback and Resulting Changes</h2>
+<p>The system has been demonstrated to reviewers twice during this phase. Three pieces of feedback led to changes in the product rather than the report, and are recorded here because each was a genuine defect the team had not seen.</p>
+<table>
+  <tr><th style="width:38%">Feedback</th><th>Change made</th></tr>
+  <tr><td>Supporting text in the trace and footers was too small to read at demonstration distance.</td><td>Type scale raised a step with a 12&nbsp;px floor and muted greys darkened; contrast now measures 17.1:1, 9.7:1 and 5.9:1 for primary, secondary and subtle text.</td></tr>
+  <tr><td>A tool that correctly refused bad inputs was shown in red and read as a broken calculator.</td><td>Refusals given their own state and wording — "declined the inputs", with an explanation that nothing derived from them reached the answer — and a corrected retry now shows as one tool call, not two.</td></tr>
+  <tr><td>A failing evaluation case gave no way to see what had failed or why.</td><td>Failing cases now expand in the dashboard to show the prompt, the expectation and the observed value, joined to the gold-set dataset.</td></tr>
+</table>
+<p>Feedback from practising inspection engineers has not yet been gathered. That is the most valuable validation still missing, and it is listed in Section 7.3 as work for the final evaluation.</p>
+
+<!-- ======================= 7 ======================= -->
+<h1>7. PROGRESS SUMMARY</h1>
+<h2>7.1 Completed</h2>
+<ul>
+  <li>Ingestion of scanned and native PDFs, images, spreadsheets and CSV, with OCR preprocessing selected by measurement and confidence-gated vision escalation.</li>
+  <li>Hybrid dense and sparse retrieval with clearance and department filtering applied inside both query paths.</li>
+  <li>The full agent loop: policy screening, routing, planning, retrieval, tool use, validation and terminal synthesis, streamed live as a trace and replayable afterwards.</li>
+  <li>Evidence machinery: citation resolution with removal and reporting of invented markers, per-figure verification against cited text, and a visible distinction between read and calculated numbers.</li>
+  <li>An engineering calculation tool with dimensional analysis that refuses contradicted inputs and has them re-derived.</li>
+  <li>Governance: role and clearance model, two-person approval with deferred execution, hash-chained audit log, and sandboxed code execution verified against a control.</li>
+  <li>Office artefact generation with provenance written inside the file.</li>
+  <li>Four evaluation suites with asserted thresholds and an in-application dashboard; 526 automated tests and a ten-layer import contract in CI.</li>
+  <li>The project published with full history, documentation and an MIT licence.</li>
+</ul>
+
+<h2>7.2 Member Contributions</h2>
+<p class="note">The split below reflects primary ownership; both members reviewed each other's work and the integration was done jointly.</p>
+<table>
+  <tr><th style="width:22%">Member</th><th style="width:44%">Primary contributions</th><th>Evidence</th></tr>
+  <tr><td><b>Nipun Arora</b><br>(E23CSEU2368)</td><td>Agent loop and planner; citation resolution and figure verification; the calculation tool and its refusal and retry behaviour; model routing, residency and backend fallback; the evaluation harness and its four suites; the web client, trace timeline and evidence map.</td><td>Sections 2.3&ndash;2.4, 3, 4, 5</td></tr>
+  <tr><td><b>Saamarthya Raj</b><br>(E23CSEU2362)</td><td>Ingestion and OCR pipeline including the preprocessing study and drawing tiling; hybrid retrieval and indexing; the security model &mdash; roles, clearance filtering, request policy and the hash-chained audit log; approval gate and sandbox; corpus generation and the document and governance schema.</td><td>Sections 2.5&ndash;2.6, 3, 5.2</td></tr>
+  <tr><td><b>Joint</b></td><td>System design and the diagrams in Section 2; the three defects in Section 5.4, each found by one member and fixed in pair; test strategy; this report.</td><td>Sections 2, 5.4, 6</td></tr>
+</table>
+
+<h2>7.3 Remaining for Final Evaluation</h2>
+<table>
+  <tr><th style="width:30%">Work</th><th style="width:16%">Priority</th><th>Why it matters</th></tr>
+  <tr><td>Pilot on a real plant document set</td><td>High</td><td>The single largest limitation is that every number reported here was measured on a synthetic corpus. Accuracy on real documents is the result the final evaluation should turn on.</td></tr>
+  <tr><td>Feedback from practising inspection engineers</td><td>High</td><td>Usability and trust can only be assessed by people who already know what the answer should be.</td></tr>
+  <tr><td>Complete the offline installation bundle</td><td>Medium</td><td>The sovereignty claim is only fully demonstrated when the system installs on a machine with no route out.</td></tr>
+  <tr><td>Symbol-level understanding of P&amp;ID drawings</td><td>Medium</td><td>Text regions on drawings are read today; the symbols and their connectivity are not.</td></tr>
+  <tr><td>Reranker tuning</td><td>Low</td><td>Recall is already 1.00 at ten; the gain available is in ranking, where nDCG is 0.805.</td></tr>
+  <tr><td>Latency reduction</td><td>Low</td><td>A 4m42s p95 is tolerable for the task but is the figure most often questioned in demonstration.</td></tr>
+</table>
+
+<h1>8. CONCLUSION</h1>
+<p>At Milestone 1 this project was a proposal with a prototype behind it. It is now a working system: 526 tests, four evaluation suites with asserted thresholds, and a design documented here as use-case, component, sequence, data-flow and entity-relationship diagrams. The measurements that matter most are at their ideal values — every answerable question answered, every unanswerable one refused, and no citation that points at nothing — and the three defects that most shaped the final design were found only by running the system end to end rather than by reading it.</p>
+<p>What remains is the part that no amount of internal measurement can substitute for: putting the system in front of a real document set and the engineers who already know what its answers should be. That is the work for the final evaluation, and the project is built so that the result of it will be visible rather than asserted.</p>
+
+<!-- ======================= REFERENCES ======================= -->
+<h1>REFERENCES</h1>
+<div class="refs">
+<p>[1] P. Lewis et al., &ldquo;Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,&rdquo; in <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2020. <a href="https://arxiv.org/abs/2005.11401">https://arxiv.org/abs/2005.11401</a></p>
+<p>[2] Y. Gao et al., &ldquo;Retrieval-Augmented Generation for Large Language Models: A Survey,&rdquo; arXiv:2312.10997, 2023. <a href="https://arxiv.org/abs/2312.10997">https://arxiv.org/abs/2312.10997</a></p>
+<p>[3] V. Karpukhin et al., &ldquo;Dense Passage Retrieval for Open-Domain Question Answering,&rdquo; in <i>Proc. EMNLP</i>, 2020. <a href="https://arxiv.org/abs/2004.04906">https://arxiv.org/abs/2004.04906</a></p>
+<p>[4] S. Robertson and H. Zaragoza, &ldquo;The Probabilistic Relevance Framework: BM25 and Beyond,&rdquo; <i>Foundations and Trends in Information Retrieval</i>, vol. 3, no. 4, pp. 333&ndash;389, 2009.</p>
+<p>[5] Z. Ji et al., &ldquo;Survey of Hallucination in Natural Language Generation,&rdquo; <i>ACM Computing Surveys</i>, vol. 55, no. 12, pp. 1&ndash;38, 2023. <a href="https://arxiv.org/abs/2202.03629">https://arxiv.org/abs/2202.03629</a></p>
+<p>[6] S. Yao et al., &ldquo;ReAct: Synergizing Reasoning and Acting in Language Models,&rdquo; in <i>Proc. ICLR</i>, 2023. <a href="https://arxiv.org/abs/2210.03629">https://arxiv.org/abs/2210.03629</a></p>
+<p>[7] T. Schick et al., &ldquo;Toolformer: Language Models Can Teach Themselves to Use Tools,&rdquo; in <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2023. <a href="https://arxiv.org/abs/2302.04761">https://arxiv.org/abs/2302.04761</a></p>
+<p>[8] A. Asai, Z. Wu, Y. Wang, A. Sil and H. Hajishirzi, &ldquo;Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection,&rdquo; in <i>Proc. ICLR</i>, 2024. <a href="https://arxiv.org/abs/2310.11511">https://arxiv.org/abs/2310.11511</a></p>
+<p>[9] S. Es, J. James, L. Espinosa-Anke and S. Schockaert, &ldquo;RAGAS: Automated Evaluation of Retrieval Augmented Generation,&rdquo; arXiv:2309.15217, 2023. <a href="https://arxiv.org/abs/2309.15217">https://arxiv.org/abs/2309.15217</a></p>
+<p>[10] American Petroleum Institute, <i>API 510: Pressure Vessel Inspection Code &mdash; In-Service Inspection, Rating, Repair, and Alteration</i>, Washington, DC: API.</p>
+<p>[11] American Society of Mechanical Engineers, <i>ASME Boiler and Pressure Vessel Code, Section VIII, Division 1</i>, New York: ASME.</p>
+<p>[12] National Institute of Standards and Technology, <i>Guide to Operational Technology (OT) Security</i>, NIST Special Publication 800-82 Revision 3, 2023. <a href="https://doi.org/10.6028/NIST.SP.800-82r3">https://doi.org/10.6028/NIST.SP.800-82r3</a></p>
+<p>[13] Open Worldwide Application Security Project, &ldquo;OWASP Top 10 for Large Language Model Applications,&rdquo; accessed 2026. <a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">https://owasp.org/www-project-top-10-for-large-language-model-applications/</a></p>
+<p>[14] Qwen Team, &ldquo;Qwen3 Technical Report,&rdquo; arXiv:2505.09388, 2025. <a href="https://arxiv.org/abs/2505.09388">https://arxiv.org/abs/2505.09388</a></p>
+<p>[15] Government of India, <i>The Digital Personal Data Protection Act, 2023</i>, Ministry of Electronics and Information Technology.</p>
+<p>[16] World Wide Web Consortium (W3C), &ldquo;Web Content Accessibility Guidelines (WCAG) 2.2,&rdquo; W3C Recommendation, 2023. <a href="https://www.w3.org/TR/WCAG22/">https://www.w3.org/TR/WCAG22/</a></p>
+</div>
+
+</body>
+</html>

@@ -6,3 +6,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
   --no-pdf-header-footer --virtual-time-budget=15000 \
   --print-to-pdf="$HERE/Workbench_CSET400C_Milestone_1.pdf" "file://$HERE/milestone1.html" 2>/dev/null
 echo "wrote $HERE/Workbench_CSET400C_Milestone_1.pdf"
+
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --disable-gpu --no-sandbox \
+  --no-pdf-header-footer --virtual-time-budget=15000 \
+  --print-to-pdf="$HERE/Workbench_CSET400C_Milestone_2.pdf" "file://$HERE/milestone2.html" 2>/dev/null
+echo "wrote $HERE/Workbench_CSET400C_Milestone_2.pdf"
