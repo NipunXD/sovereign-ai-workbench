@@ -37,14 +37,20 @@
   h1.abs, h1 { color: var(--navy); font-size: 15.5pt; font-weight: bold; margin: 7mm 0 2.6mm; break-after: avoid; line-height: 1.25; }
   h1.abs { margin-top: 0; }
   h2 { color: var(--navy); font-size: 12.6pt; font-weight: bold; margin: 4.6mm 0 1.8mm; break-after: avoid; }
-  p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; }
-  ul { margin: 0 0 3mm; padding-left: 6.5mm; list-style: none; }
+  p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; orphans: 3; widows: 3; }
+  ul { margin: 0 0 3mm; padding-left: 6.5mm; list-style: none; orphans: 2; widows: 2; }
   ul li { position: relative; margin-bottom: 1.2mm; }
   ul li::before { content: "\2022"; position: absolute; left: -5.2mm; font-size: 9pt; top: .5mm; }
   .kw b { font-weight: bold; }
 
   table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 4.5mm; font-size: 9.8pt; line-height: 1.32; break-inside: auto; }
-  tr { break-inside: avoid; }
+  /* A header row repeats on every page the table continues onto, and never
+     sits alone at the foot of one. */
+  thead { display: table-header-group; }
+  thead tr { break-after: avoid; break-inside: avoid; }
+  tbody tr { break-inside: avoid; }
+  tbody tr:first-child { break-before: avoid; }
+  table.nosplit { break-inside: avoid; }
   th { background: var(--head); text-align: left; font-weight: bold; padding: 1.6mm 2mm; border: .6pt solid var(--rule); vertical-align: top; }
   td { padding: 1.6mm 2mm; border: .6pt solid var(--rule); vertical-align: top; }
   td.num, th.num { text-align: right; white-space: nowrap; }
@@ -55,7 +61,7 @@
   figcaption { font-style: italic; font-size: 10.6pt; margin-top: 1.8mm; }
   .fig1 svg { width: 100%; height: auto; display: block; }
   .note { font-size: 10pt; color: #333; }
-  .refs p { text-align: left; padding-left: 7mm; text-indent: -7mm; font-size: 10.2pt; line-height: 1.35; margin-bottom: 1.9mm; }
+  .refs p { text-align: left; padding-left: 7mm; text-indent: -7mm; font-size: 10pt; line-height: 1.3; margin-bottom: 1.5mm; orphans: 2; widows: 2; }
   .refs a { color: inherit; text-decoration: none; word-break: break-all; }
   .pb { break-before: page; }
 </style>
@@ -138,31 +144,42 @@
 <p>Enterprise assistants built on hosted models offer document question answering at high quality but require that documents reach the provider's infrastructure, which is the constraint this project begins from. Open-source retrieval frameworks such as LangChain and LlamaIndex provide the components for a local pipeline but leave grounding policy, access control and evaluation to the integrator. Local-inference stacks such as Ollama with a document chat front end solve privacy but offer no per-claim evidence, no role-aware retrieval and no measured accuracy.</p>
 
 <table>
+  <thead>
   <tr><th style="width:21%">System / Study</th><th style="width:19%">Primary capability</th><th style="width:16%">Deployment</th><th style="width:20%">Evidence / evaluation</th><th>Gap relevant to this project</th></tr>
+  </thead>
+  <tbody>
   <tr><td>Lewis et al. [1]; Gao et al. [2]</td><td>Retrieval-augmented generation</td><td>Model-agnostic</td><td>Benchmark accuracy</td><td>Method, not a governed system; no access control or audit</td></tr>
   <tr><td>Yao et al. [6]; Schick et al. [7]</td><td>Reasoning with tool use</td><td>Model-agnostic</td><td>Task benchmarks</td><td>No treatment of tool inputs that contradict the sources</td></tr>
   <tr><td>Hosted enterprise assistants</td><td>Document question answering at scale</td><td>Vendor cloud</td><td>Vendor-reported</td><td>Documents leave the site; unusable under the core constraint</td></tr>
   <tr><td>LangChain / LlamaIndex</td><td>Retrieval pipeline components</td><td>Self-hosted</td><td>Left to the integrator</td><td>No grounding policy, clearance filtering or approval gate</td></tr>
   <tr><td>Local chat front ends over Ollama</td><td>Private document chat</td><td>Local</td><td>None by default</td><td>No per-claim citation, refusal behaviour or measured accuracy</td></tr>
   <tr><td>RAGAS [9]</td><td>Reference-free RAG evaluation</td><td>Library</td><td>Faithfulness and relevance scores</td><td>Evaluates answers; does not supply retrieval, OCR or governance</td></tr>
+  </tbody>
 </table>
 
 <!-- ======================= 3 ======================= -->
 <h1>3. REQUIREMENTS AND STAKEHOLDER ANALYSIS</h1>
 <h2>3.1 Stakeholders</h2>
 <table>
+  <thead>
   <tr><th style="width:30%">Stakeholder</th><th>Role / Need</th></tr>
+  </thead>
+  <tbody>
   <tr><td>Inspection engineers</td><td>Primary users; need thickness histories, corrosion rates and remaining life with the source reading visible for each figure.</td></tr>
   <tr><td>Maintenance and shift heads</td><td>Need procedure and permit answers quickly, and a document they can sign off and circulate.</td></tr>
   <tr><td>Plant operators</td><td>Need clear procedural answers restricted to the clearance level they hold.</td></tr>
   <tr><td>Internal audit and compliance</td><td>Need an append-only record of who asked what, which documents were read and who approved each release.</td></tr>
   <tr><td>IT and security</td><td>Need assurance that no data leaves the site and that generated code cannot reach a network.</td></tr>
   <tr><td>Developers and maintainers</td><td>Need modular layers, a replaceable model manifest, and tests that fail when accuracy regresses.</td></tr>
+  </tbody>
 </table>
 
 <h2>3.2 Functional Requirements</h2>
 <table>
+  <thead>
   <tr><th style="width:12%">ID</th><th>Functional requirement</th></tr>
+  </thead>
+  <tbody>
   <tr><td>FR-01</td><td>Ingest scanned and native PDFs, images, spreadsheets and CSV files, and extract text, tables and page geometry.</td></tr>
   <tr><td>FR-02</td><td>Apply optical character recognition to scanned pages with preprocessing selected by measurement, and escalate to a vision model only where the recognised text fails a confidence and density test.</td></tr>
   <tr><td>FR-03</td><td>Chunk and index documents for hybrid dense and sparse retrieval, retaining page number and bounding box for every chunk.</td></tr>
@@ -179,11 +196,15 @@
   <tr><td>FR-14</td><td>Execute generated code in a container with no network, a read-only root filesystem and dropped capabilities.</td></tr>
   <tr><td>FR-15</td><td>Record every request, retrieval, tool call and approval in a hash-chained audit log that can be verified on demand.</td></tr>
   <tr><td>FR-16</td><td>Persist conversations per user, visible only to their owner, with the full trace replayable after the fact.</td></tr>
+  </tbody>
 </table>
 
 <h2>3.3 Non-Functional Requirements</h2>
 <table>
+  <thead>
   <tr><th style="width:22%">Category</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
   <tr><td>Sovereignty</td><td>No request reaches an external service; the property is demonstrable from the process's own outbound counter.</td></tr>
   <tr><td>Honesty</td><td>No claim is shown without its source; an unsupported question produces a refusal rather than a hedge.</td></tr>
   <tr><td>Traceability</td><td>Every answer links to the passages, page images and tool results behind it, and every run is replayable.</td></tr>
@@ -194,6 +215,7 @@
   <tr><td>Maintainability</td><td>A layered import contract is enforced in continuous integration, not by convention.</td></tr>
   <tr><td>Accessibility</td><td>Interface text meets a contrast ratio of at least 4.5:1 [16] and the application is operable by keyboard.</td></tr>
   <tr><td>Installability</td><td>The system installs from a single offline bundle on a machine with no route out.</td></tr>
+  </tbody>
 </table>
 
 <h2>3.4 User Journey</h2>
@@ -405,7 +427,10 @@
 <h2>4.2 Layered System Architecture</h2>
 <p>The system is organised as ten layers with a one-directional import contract, checked automatically on every build. A layer may import only from layers below it, and background workers may not be imported by the request path at all. The contract is what keeps the sovereignty and model-agnosticism claims true as the code grows: application code never names a physical model, and no retrieval path can bypass the security layer.</p>
 <table>
+  <thead>
   <tr><th style="width:17%">Layer</th><th style="width:40%">Main components</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
   <tr><td>API</td><td>HTTP endpoints, server-sent event stream, authentication</td><td>Carry requests in and the live trace out.</td></tr>
   <tr><td>Agent</td><td>Router node, planner, executor, validator, synthesiser</td><td>Decide and perform the steps that answer a question.</td></tr>
   <tr><td>Tools</td><td>Engineering calculation, document generation, search, sandbox execution</td><td>Do what a language model should not do itself.</td></tr>
@@ -416,6 +441,7 @@
   <tr><td>Router</td><td>Lane classifier, selection policy, circuit breaker, residency view</td><td>Choose a capable, loaded, healthy model.</td></tr>
   <tr><td>Providers</td><td>Model manifest, LM Studio and Ollama clients, residency manager</td><td>Serve lanes from whatever is installed locally.</td></tr>
   <tr><td>Security / DB / Core</td><td>RBAC, clearance, request policy, audit chain, persistence, shared types</td><td>Enforce access and keep the record.</td></tr>
+  </tbody>
 </table>
 
 <h2>4.3 Evidence, Refusal and Self-Correction</h2>
@@ -446,7 +472,10 @@
 <h1>5. TECHNOLOGY STACK AND IMPLEMENTATION PLAN</h1>
 <h2>5.1 Technology Stack</h2>
 <table>
+  <thead>
   <tr><th style="width:21%">Layer</th><th style="width:36%">Technology</th><th>Justification</th></tr>
+  </thead>
+  <tbody>
   <tr><td>Language and tooling</td><td>Python 3.12, uv; TypeScript</td><td>Fast dependency resolution and a strong local ML ecosystem.</td></tr>
   <tr><td>Backend</td><td>FastAPI, Uvicorn, SQLModel, Alembic</td><td>Typed asynchronous API with versioned schema migrations.</td></tr>
   <tr><td>Datastores</td><td>PostgreSQL, Qdrant, Redis</td><td>Relational records and audit chain; vector search; queueing.</td></tr>
@@ -458,6 +487,7 @@
   <tr><td>Sandbox</td><td>Docker with <code>--network=none</code>, read-only root</td><td>Generated code cannot reach a network or persist changes.</td></tr>
   <tr><td>Frontend</td><td>Next.js 15, React, Tailwind CSS, TanStack Query</td><td>Streaming trace, document viewer and evidence map.</td></tr>
   <tr><td>Quality</td><td>pytest (535 tests), ruff, mypy, import-linter</td><td>Behaviour, style, types and the layer contract all enforced in CI.</td></tr>
+  </tbody>
 </table>
 
 <h2>5.2 Implementation Modules</h2>
@@ -479,7 +509,10 @@
 
 <h2>5.3 Development Plan</h2>
 <table>
+  <thead>
   <tr><th style="width:12%">Phase</th><th style="width:32%">Planned work</th><th style="width:34%">Milestone evidence</th><th>Status</th></tr>
+  </thead>
+  <tbody>
   <tr><td>Phase 1</td><td>Requirements, model manifest, hardware measurement and lane design</td><td>Routing accuracy 1.00; 20.8% of decisions made without a model</td><td>Done</td></tr>
   <tr><td>Phase 2</td><td>Ingestion, OCR preprocessing study and drawing tiling</td><td>Character error 3.79%; word error cut from 44.7% to 19.0%</td><td>Done</td></tr>
   <tr><td>Phase 3</td><td>Hybrid retrieval, clearance filtering and the agent loop</td><td>Recall@10 1.00 at p95 80&nbsp;ms; end-to-end answered runs</td><td>Done</td></tr>
@@ -487,6 +520,7 @@
   <tr><td>Phase 5</td><td>Governance: approval gate, audit chain, sandbox, policy gate</td><td>Separation of duties enforced; isolation verified against a control</td><td>Done</td></tr>
   <tr><td>Phase 6</td><td>Evaluation dashboard, offline bundle and tool self-correction</td><td>Four suites in CI; calculation inputs re-derived after refusal</td><td>In progress</td></tr>
   <tr><td>Phase 7</td><td>Pilot on a real document set, drawing understanding, multilingual corpora</td><td>Accuracy on a real corpus; symbol-level answers on P&amp;IDs</td><td>Planned</td></tr>
+  </tbody>
 </table>
 
 <h2>5.4 MVP Definition</h2>
@@ -508,7 +542,10 @@
 
 <h2>6.5 Risk Register</h2>
 <table>
+  <thead>
   <tr><th style="width:24%">Risk</th><th style="width:9%">Impact</th><th style="width:11%">Likelihood</th><th>Mitigation</th></tr>
+  </thead>
+  <tbody>
   <tr><td>A fluent but unsupported figure is acted on</td><td>High</td><td>Medium</td><td>Every measurement checked against its cited passage; calculated figures labelled; grounding reported per answer.</td></tr>
   <tr><td>Poor scans degrade retrieval quality</td><td>High</td><td>High</td><td>Preprocessing selected by measurement; confidence-gated vision escalation; error rates tracked as a suite.</td></tr>
   <tr><td>Local model latency frustrates users</td><td>Medium</td><td>High</td><td>Rule-based routing fast path, model residency management, retrieval and citation work done without a model.</td></tr>
@@ -517,6 +554,7 @@
   <tr><td>A model backend is absent at run time</td><td>Medium</td><td>Medium</td><td>Availability re-probed automatically; whole backend taken out of routing; a stand-in lane model is used and the substitution is reported in the answer.</td></tr>
   <tr><td>Evaluation corpus flatters the system</td><td>Medium</td><td>Medium</td><td>Synthetic corpus acknowledged as a limitation; pilot on a real document set planned for the next phase.</td></tr>
   <tr><td>Scope grows beyond the team</td><td>Medium</td><td>Medium</td><td>Text and tabular documents first, drawings next, multilingual corpora as a stretch goal.</td></tr>
+  </tbody>
 </table>
 
 <h2>6.6 Opportunity Analysis</h2>
@@ -554,7 +592,10 @@
 
 <h2>7.4 Validation Strategy</h2>
 <table>
+  <thead>
   <tr><th style="width:26%">Evaluation area</th><th>Proposed measure / evidence</th></tr>
+  </thead>
+  <tbody>
   <tr><td>Retrieval quality</td><td>Recall@5 and @10, MRR and nDCG@10 against a gold set of question&ndash;passage pairs (currently 1.00, 0.749 and 0.805 respectively).</td></tr>
   <tr><td>Document reading</td><td>Character and word error rates against exact ground truth on degraded scans (currently 3.79% and 19.0%), with the error composition reported.</td></tr>
   <tr><td>Grounding and refusal</td><td>Share of answerable questions answered, unanswerable questions refused, claims carrying a citation and citations resolving to real passages.</td></tr>
@@ -563,6 +604,7 @@
   <tr><td>Security properties</td><td>Clearance filtering verified by comparing two users' result lists; sandbox isolation verified against an identical container with networking enabled.</td></tr>
   <tr><td>Reproducibility</td><td>Identical results for the same seed and configuration; every run replayable from its stored trace.</td></tr>
   <tr><td>External validity</td><td>Accuracy on a real plant document set, with answers checked by a domain reader.</td></tr>
+  </tbody>
 </table>
 
 <h2>7.5 Success Criteria</h2>
