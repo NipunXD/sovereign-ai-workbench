@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Sovereign AI Workbench: CSET400C Milestone 2</title>
+<title>Sovereign AI Workbench: CSET400C Final Project Report</title>
 <style>
   /* Rebuild: bash docs/capstone/build.sh */
   @page {
     size: A4;
     margin: 20mm 22mm 22mm 22mm;
-    @bottom-left  { content: "Sovereign AI Workbench \2013  CSET400C Milestone 2"; font: 8.5pt "Times New Roman", Times, serif; color: #6b6b6b;
+    @bottom-left  { content: "Sovereign AI Workbench \2013  CSET400C Final Report"; font: 8.5pt "Times New Roman", Times, serif; color: #6b6b6b;
                     border-top: .6pt solid #b9b9b9; padding-top: 2mm; vertical-align: top; }
     @bottom-center { content: " "; border-top: .6pt solid #b9b9b9; }
     @bottom-right { content: "Page " counter(page); font: 8.5pt "Times New Roman", Times, serif; color: #6b6b6b;
@@ -54,6 +54,8 @@
   tbody tr.long { break-inside: auto; }
   tbody tr:first-child { break-before: avoid; }
   table.nosplit { break-inside: avoid; }
+  table.compact { font-size: 9.2pt; line-height: 1.25; }
+  table.compact th, table.compact td { padding: 1.1mm 1.8mm; }
   th { background: var(--head); text-align: left; font-weight: bold; padding: 1.6mm 2mm; border: .6pt solid var(--rule); vertical-align: top; }
   td { padding: 1.6mm 2mm; border: .6pt solid var(--rule); vertical-align: top; }
   td.num, th.num { text-align: right; white-space: nowrap; }
@@ -76,7 +78,7 @@
 <!-- ======================= COVER ======================= -->
 <section class="cover">
   <img class="logo" src="bennett-logo.png" alt="Bennett University, Times of India Group">
-  <div class="course">CSET400C &ndash; CAPSTONE PROJECT<br>MILESTONE 2 &ndash; DESIGN, IMPLEMENTATION,<br>TESTING &amp; PROGRESS</div>
+  <div class="course">CSET400C &ndash; CAPSTONE PROJECT<br>FINAL PROJECT REPORT</div>
   <div class="pname">SOVEREIGN AI WORKBENCH</div>
   <div class="ptitle">An Air-Gapped Agentic Retrieval System for Industrial Document Work, with Evidence Attached to Every Answer</div>
   <div class="session">Academic Session: 2026&ndash;27<br>B.Tech. Computer Science Engineering</div>
@@ -88,33 +90,64 @@
 
 <!-- ======================= ABSTRACT ======================= -->
 <h1 class="abs">ABSTRACT</h1>
-<p>Milestone 1 proposed an agentic retrieval system that answers engineering questions from a plant's own documents without any of those documents leaving the site. This milestone reports the built system, which is now feature complete. The design is finalised and set out here as a use-case diagram, a component diagram, a sequence diagram for one request, a level-1 data flow diagram and the relational schema. The implementation runs to 21,204 lines of Python across 115 modules and 9,130 lines of TypeScript, with 526 automated tests and four evaluation suites covering 54 cases, all passing against asserted thresholds. On the project's own corpus, retrieval reaches recall@10 of 1.00 at a 95th-percentile latency of 80&nbsp;ms; optical character recognition reaches a character error rate of 3.79% on degraded scans; routing selects a capable model in every case, with a fast-path decision taking 0.55&nbsp;ms; and the grounding suite answered every answerable question, refused every unanswerable one, and left no citation pointing at a passage the system had not retrieved. The risk register has been revised against what the team observed in use, including three defects that appeared only when the system was run end to end. Section 7 sets out what each member contributed and what the final evaluation adds to a system that is otherwise built.</p>
-<p class="kw"><b>Keywords:</b> Retrieval-Augmented Generation, Agentic Systems, Air-Gapped Deployment, System Design, UML, Data Flow, Evaluation, Hallucination Mitigation, Access Control, Auditability.</p>
+<p>The Sovereign AI Workbench answers engineering questions from a plant's own documents without any of those documents leaving the site. Inspection reports, piping and instrumentation diagrams, operating procedures and maintenance logs are ingested, read with optical character recognition where they are scanned, and indexed for hybrid dense and sparse retrieval. A question is handled by an agent that screens it against a safety policy, routes it to a model lane, plans its steps, retrieves the passages the user is cleared to see, calls tools where arithmetic or a document has to be produced, validates the draft, and only then writes the answer. Every claim resolves to a page and a bounding box in a real document, every measurement is checked against the passage it cites, and a question the corpus cannot support is refused. All inference runs on open-weight models hosted on the same machine. The completed system runs to 21,204 lines of Python and 9,130 lines of TypeScript, with 526 automated tests and four evaluation suites covering 54 cases, all passing against thresholds asserted in continuous integration. On the project's corpus, retrieval reaches recall@10 of 1.00 at a 95th-percentile latency of 80&nbsp;ms; optical character recognition reaches a character error rate of 3.79% on degraded scans; routing selects a capable model in every case; and the grounding suite answered every answerable question, refused every unanswerable one, and left no citation pointing at a passage the system had not retrieved. The report sets out the design, the implementation and the testing, describes the three defects that most shaped the final system, and closes with the work that would take it from a validated prototype to a deployment.</p>
+<p class="kw"><b>Keywords:</b> Retrieval-Augmented Generation, Agentic Systems, Air-Gapped Deployment, Local Inference, Citation Grounding, Hallucination Mitigation, Document Intelligence, Optical Character Recognition, Access Control, Auditability.</p>
 
 <!-- ======================= 1 ======================= -->
-<h1>1. PROGRESS SINCE MILESTONE 1</h1>
-<p>Milestone 1 presented a proposal with an early prototype behind it. Every functional requirement proposed there is now implemented and measured, and the work has moved from building features to finding the ways they fail. Three defects found in that second phase did more to shape the final design than any feature did. Each is described where it belongs: a calculation tool that accepted inputs its own sources contradicted (Section 2.3), an answer that silently disagreed with the document generated beside it (Section 5.4), and a routing failure that quietly degraded every answer when a model backend was absent (Section 6.2).</p>
-<p>The system described in this report is the system the team expects to present at the final evaluation. The construction phase is finished. What is left is validation against documents and readers the system has not seen, which Section 7.3 sets out.</p>
+<h1>1. INTRODUCTION</h1>
+<h2>1.1 Background</h2>
+<p>An operating industrial plant accumulates decades of documents. A single pressure vessel carries a design datasheet, a thickness survey for every inspection cycle, the procedure for shutting it down, a log of every maintenance intervention and the reports of every incident. The questions engineers ask of that archive are specific: what the corrosion rate is at a given measurement location, how much remaining life is left against the minimum thickness, what the procedure requires before the vessel is opened. Today they are usually answered by someone who knows where to look, opening scanned reports one at a time.</p>
+<p>Retrieval-augmented generation is the established way to ground a language model's answers in a particular corpus [1], [2]. The hosted services that make such models convenient are the one thing a plant cannot use. Inspection records and process drawings are commercially sensitive and safety-critical, guidance for operational technology environments assumes segregation from external networks [12], and Indian data protection law places its own obligations on how such material is handled [15].</p>
+<p>The second difficulty shaped more of this project than the first. Language models write fluently whether or not they have grounds to, and the hallucination literature documents how readily a plausible wrong figure is produced and believed [5]. In this domain a confident wrong number is worse than no answer: a corrosion rate that is too low keeps a vessel in service that should have been inspected.</p>
+
+<h2>1.2 Problem Statement</h2>
+<p>Engineers need to query a large, mostly scanned, access-controlled document estate and receive answers they can verify, while every document and every model call stays inside the site. Hosted assistants are ruled out by where the data would travel. Keyword search returns documents and leaves the reading to the engineer. A locally hosted model on its own removes the privacy objection but keeps the trust problem, because nothing in it separates a figure read from an inspection report from one it invented.</p>
+
+<h2>1.3 Aim and Objectives</h2>
+<p>The aim was to build an agentic retrieval system that answers questions over a plant's own documents entirely on local open-weight models, attaches checkable evidence to every claim it makes, refuses what its corpus cannot support, and reports its accuracy through measurement. The objectives were to:</p>
+<ul>
+  <li>ingest the document types a plant actually holds, including scanned PDFs, photocopies, drawing sheets, spreadsheets and CSV exports, with OCR preprocessing chosen by measurement;</li>
+  <li>index them for hybrid dense and sparse retrieval, with clearance and department filters applied inside the query;</li>
+  <li>run an agent loop that screens, routes, plans, retrieves, calls tools and validates its draft before showing it;</li>
+  <li>resolve every citation to a retrieved passage and verify every measurement against the text it cites;</li>
+  <li>perform engineering calculations through a tool that refuses inputs contradicting the sources;</li>
+  <li>enforce governance in the request path: access filters, two-person approval of generated documents, a hash-chained audit log and a sandbox with no network;</li>
+  <li>measure retrieval, OCR, routing and grounding against thresholds that fail the build when they regress.</li>
+</ul>
+
+<!-- ======================= 2 ======================= -->
+<h1>2. BACKGROUND AND RELATED WORK</h1>
+<h2>2.1 Retrieval and Grounding</h2>
+<p>Lewis et al. introduced retrieval-augmented generation, conditioning a model's output on passages retrieved from a non-parametric index [1]. Karpukhin et al. showed that dense passage retrieval with a dual encoder outperforms lexical baselines on open-domain question answering [3], while BM25 remains strong where terminology is exact [4]. In this corpus it usually is, because equipment tags, standard numbers and measurement locations are literal strings. Gao et al. survey the hybrid approaches that combine the two [2], which is what this project uses: a query naming <code>V-1201</code> and <code>CML-04</code> needs lexical precision, and a question about depressurisation practice needs semantic reach.</p>
+
+<h2>2.2 Agents and Tool Use</h2>
+<p>Yao et al. showed that interleaving reasoning with actions improves factuality by letting a model consult an external source mid-task [6]. Schick et al. demonstrated that models can learn to call tools, a calculator among them, instead of doing arithmetic internally [7], and Asai et al. added self-critique of retrieved evidence [8]. This project follows the same division of labour: arithmetic goes to a dimensional-analysis tool, and a tool that rejects its inputs returns a reason specific enough for the arguments to be corrected and the call retried.</p>
+
+<h2>2.3 Hallucination and Evaluation</h2>
+<p>Ji et al. survey hallucination across natural language generation and separate output that is unfaithful to its source from output that is wrong about the world [5]. Es et al. proposed reference-free evaluation of faithfulness and relevance for retrieval systems [9]. This project takes a deliberately literal position alongside those methods. A measurement either appears character for character in a cited passage or it does not, which a person can confirm by eye in the source panel, and which costs nothing to check on every answer.</p>
+
+<h2>2.4 Existing Solutions</h2>
 <table>
   <thead>
-  <tr><th style="width:30%">Area</th><th style="width:34%">At Milestone 1</th><th>At Milestone 2</th></tr>
+  <tr><th style="width:22%">System / study</th><th style="width:20%">Capability</th><th style="width:15%">Deployment</th><th>Gap relevant to this project</th></tr>
   </thead>
   <tbody>
-  <tr><td>Agent loop</td><td>Route, retrieve and answer</td><td>Route, plan, retrieve, tools, validate, synthesise, with the plan bounded by a budget</td></tr>
-  <tr><td>Evidence</td><td>Citations shown with the answer</td><td>Markers resolved to passages, invented markers removed and reported, every figure verified against its cited text</td></tr>
-  <tr><td>Calculations</td><td>Performed by the model in prose</td><td>Dimensional-analysis tool that refuses contradicted inputs and has them re-derived</td></tr>
-  <tr><td>Governance</td><td>Role-based access</td><td>Clearance filters inside the query, two-person approval, hash-chained audit, policy gate before retrieval</td></tr>
-  <tr><td>Evaluation</td><td>Ad-hoc scripts</td><td>Four suites, 54 cases, thresholds asserted in CI, dashboard inside the application</td></tr>
-  <tr><td>Tests</td><td>Partial coverage</td><td>526 automated tests and a ten-layer import contract enforced on every build</td></tr>
+  <tr><td>Lewis et al. [1]; Gao et al. [2]</td><td>Retrieval-augmented generation</td><td>Model-agnostic</td><td>A method, not a governed system; no access control or audit</td></tr>
+  <tr><td>Yao et al. [6]; Schick et al. [7]</td><td>Reasoning with tool use</td><td>Model-agnostic</td><td>No treatment of tool inputs that contradict the sources</td></tr>
+  <tr><td>Hosted enterprise assistants</td><td>Document question answering</td><td>Vendor cloud</td><td>Documents leave the site, which rules them out at the start</td></tr>
+  <tr><td>LangChain, LlamaIndex</td><td>Retrieval pipeline components</td><td>Self-hosted</td><td>Grounding policy, clearance filtering and approval left to the integrator</td></tr>
+  <tr><td>Local chat front ends over Ollama</td><td>Private document chat</td><td>Local</td><td>No per-claim citation, refusal behaviour or measured accuracy</td></tr>
+  <tr><td>RAGAS [9]</td><td>Evaluation of RAG answers</td><td>Library</td><td>Scores answers; supplies no retrieval, OCR or governance</td></tr>
   </tbody>
 </table>
 
-<h1>2. FINALISED REQUIREMENTS AND SYSTEM DESIGN</h1>
-<h2>2.1 Requirements Status</h2>
-<p>The functional requirements proposed in Milestone 1 are carried forward unchanged in intent. Two were tightened once the system was running. FR-10 now requires a refused calculation to be re-derived instead of abandoned, and FR-09 now requires a calculated figure to be told apart from an unsourced one, because treating the two alike made correct answers look weak.</p>
-<table>
+
+<h1>3. REQUIREMENTS AND SYSTEM DESIGN</h1>
+<h2>3.1 Requirements</h2>
+<p>The functional requirements set at the start of the project were carried through unchanged in intent. Two were tightened once the system was running. FR-10 now requires a refused calculation to be re-derived instead of abandoned, and FR-09 now requires a calculated figure to be told apart from an unsourced one, because treating the two alike made correct answers look weak.</p>
+<table class="compact">
   <thead>
-  <tr><th style="width:9%">ID</th><th style="width:56%">Requirement (final wording)</th><th style="width:15%">Verified by</th><th>Status</th></tr>
+  <tr><th style="width:8%">ID</th><th style="width:63%">Requirement</th><th style="width:18%">Verified by</th><th>Status</th></tr>
   </thead>
   <tbody>
   <tr><td>FR-01</td><td>Ingest scanned and native PDFs, images, spreadsheets and CSV files with page geometry</td><td>Unit, ingestion</td><td class="ok">Done</td></tr>
@@ -137,7 +170,7 @@
   </tbody>
 </table>
 
-<h2>2.2 Use-Case Diagram</h2>
+<h2>3.2 Use-Case Diagram</h2>
 <figure class="fig1">
 <svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
   <rect x="0" y="0" width="1000" height="560" fill="#fff"/>
@@ -213,7 +246,7 @@
 <figcaption>Figure 1. Use-case diagram. Shaded groups mark the four access levels; dashed arrows are &laquo;include&raquo; relationships to the behaviour every answering path depends on.</figcaption>
 </figure>
 
-<h2>2.3 Component and Module Design</h2>
+<h2>3.3 Component and Module Design</h2>
 <p>The system is built as ten layers with a one-directional import contract, checked on every build by <code>import-linter</code>. A layer may import only from the layers below it, and background workers may not be imported by the request path at all. Two of the project's claims depend on that contract holding as the code grows. Application code never names a physical model, so a model can be swapped in the manifest alone, and no retrieval path reaches the index without passing through the security layer.</p>
 <figure class="fig1">
 <svg viewBox="0 0 1000 530" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
@@ -306,7 +339,7 @@
 <figcaption>Figure 2. Component diagram. Arrows are permitted dependencies; the layer order inside the backend is the import contract, and a violation fails the build.</figcaption>
 </figure>
 
-<h2>2.4 Sequence of One Request</h2>
+<h2>3.4 Sequence of One Request</h2>
 <figure class="fig1">
 <svg viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
   <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#2f3640"/></marker>
@@ -357,7 +390,7 @@
 <figcaption>Figure 3. Sequence of a single question, including the two paths that distinguish this system: an early policy refusal, and a tool that declines its arguments and has them corrected before it runs.</figcaption>
 </figure>
 
-<h2 class="pb">2.5 Data Flow Diagram (Level 1)</h2>
+<h2>3.5 Data Flow Diagram (Level 1)</h2>
 <figure class="fig1">
 <svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
   <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#5f6672"/></marker></defs>
@@ -439,7 +472,7 @@
 <figcaption>Figure 4. Level-1 data flow diagram. Every flow into process 3.0 has already passed 1.0, which is where clearance is resolved; nothing reaches D1 or D2 without it.</figcaption>
 </figure>
 
-<h2>2.6 Data Design</h2>
+<h2>3.6 Data Design</h2>
 <p>The relational schema holds 23 tables in five groups, managed by four Alembic migrations. Vectors live in Qdrant keyed by chunk identifier, and original files, page images and generated artefacts are stored content-addressed by SHA-256 so the same document uploaded twice is stored once, and any artefact can be checked against its recorded digest.</p>
 <table>
   <thead>
@@ -549,8 +582,8 @@
 </figure>
 
 <!-- ======================= 3 ======================= -->
-<h1>3. IMPLEMENTATION AND TECHNOLOGY CHOICES</h1>
-<h2>3.1 Why These Technologies</h2>
+<h1>4. IMPLEMENTATION AND TECHNOLOGY CHOICES</h1>
+<h2>4.1 Why These Technologies</h2>
 <table>
   <thead>
   <tr><th style="width:20%">Choice</th><th style="width:36%">Alternatives considered</th><th>Reason for the decision</th></tr>
@@ -567,7 +600,7 @@
   </tbody>
 </table>
 
-<h2>3.2 Implementation Inventory</h2>
+<h2>4.2 Implementation Inventory</h2>
 <table>
   <thead>
   <tr><th style="width:38%">Measure</th><th style="width:20%">Value</th><th>Note</th></tr>
@@ -585,7 +618,7 @@
 </table>
 
 <!-- ======================= 4 ======================= -->
-<h1>4. DEMONSTRATION OF THE WORKING SYSTEM</h1>
+<h1>5. DEMONSTRATION OF THE WORKING SYSTEM</h1>
 <p>The system runs end to end on a single laptop (Apple M4, 24&nbsp;GB). The screenshots below come from the running application. Each caption states what the screen demonstrates.</p>
 
 <figure>
@@ -614,11 +647,11 @@
 </figure>
 
 <!-- ======================= 5 ======================= -->
-<h1>5. TESTING AND VALIDATION RESULTS</h1>
-<h2>5.1 Test Strategy</h2>
+<h1>6. TESTING AND VALIDATION RESULTS</h1>
+<h2>6.1 Test Strategy</h2>
 <p>Testing runs at three levels. Unit and integration tests execute against a deterministic mock model provider, so the full suite finishes in about twelve seconds and can run on every commit with no model loaded. The evaluation suites run against the real local models and the real corpus, and they assert thresholds instead of printing numbers. Architectural tests check the import contract itself. Security properties are tested against a control where one is possible: sandbox isolation is verified by running the identical container with networking enabled and confirming the opposite result.</p>
 
-<h2>5.2 Representative Test Cases</h2>
+<h2>6.2 Representative Test Cases</h2>
 <table>
   <thead>
   <tr><th style="width:8%">ID</th><th style="width:30%">Test case</th><th style="width:30%">Expected</th><th style="width:18%">Observed</th><th>Result</th></tr>
@@ -639,7 +672,7 @@
   </tbody>
 </table>
 
-<h2>5.3 Accuracy and Performance Results</h2>
+<h2>6.3 Accuracy and Performance Results</h2>
 <p>All four suites pass. Each figure below comes from the most recent measured run against the local models, beside the threshold its suite asserts.</p>
 <table>
   <thead>
@@ -669,17 +702,17 @@
 </table>
 <p>End-to-end answer latency on the development laptop has a 95th percentile of 4&nbsp;minutes 42&nbsp;seconds for a full agentic run with tool calls. Local generation accounts for nearly all of it; retrieval and validation together contribute milliseconds. It is also the number most sensitive to hardware.</p>
 
-<h2>5.4 What the Measurements Changed</h2>
+<h2>6.4 What the Measurements Changed</h2>
 <p>Three results changed the design instead of confirming it. The first was a word error rate of 44.7%, which turned out to be a segmentation problem and not a recognition one: <code>13.85mm</code> was being read as a single token where the transcript has two. Repairing segmentation alone brought the word error rate to 18.98% and the character error rate from 6.45% to 3.79%.</p>
 <p>The second was an answer that displayed 0.55&nbsp;mm/year while the signed document generated beside it said 0.2333. Synthesis is the terminal step, so the document had been assembled from a tool result the model later decided was wrong. The run now compares the two and states the disagreement instead of letting them diverge in silence.</p>
 <p>The third was the figure checker counting calculated figures as unsourced. A correct answer therefore reported &ldquo;2/4 figures in sources&rdquo;, and the two it flagged were the two the calculator had just derived under a named standard. Calculated figures are now marked as calculated.</p>
 
 <!-- ======================= 6 ======================= -->
-<h1>6. UPDATED RISK ANALYSIS</h1>
-<h2>6.1 Risks Retired or Reduced Since Milestone 1</h2>
+<h1>7. RISK ANALYSIS</h1>
+<h2>7.1 Risks Identified at the Outset</h2>
 <table class="nosplit">
   <thead>
-  <tr><th style="width:30%">Risk at Milestone 1</th><th style="width:12%">Then</th><th style="width:12%">Now</th><th>What changed</th></tr>
+  <tr><th style="width:30%">Risk at the outset</th><th style="width:12%">Expected</th><th style="width:12%">Outcome</th><th>What changed</th></tr>
   </thead>
   <tbody>
   <tr><td>A fluent but unsupported figure is acted on</td><td>High / Medium</td><td class="ok">High / Low</td><td>Every measurement is checked against its cited passage, and calculated figures are labelled as calculated.</td></tr>
@@ -689,7 +722,7 @@
   </tbody>
 </table>
 
-<h2>6.2 Risks Raised or Added by What Was Observed</h2>
+<h2>7.2 Risks Found During Development</h2>
 <table>
   <thead>
   <tr><th style="width:26%">Risk</th><th style="width:9%">Impact</th><th style="width:11%">Likelihood</th><th>Mitigation</th></tr>
@@ -700,13 +733,13 @@
   <tr><td>Answer and generated document disagree</td><td>High</td><td>Low</td><td><b>Observed during development.</b> Synthesis is terminal, so a document is assembled before the answer exists. The run now compares the two and reports the disagreement instead of leaving a wrong number in a signed file.</td></tr>
   <tr><td>Latency on local models deters use</td><td>Medium</td><td>High</td><td>Rule-based routing fast path, model residency management with a long time-to-live, and a live trace so the wait is legible rather than blank.</td></tr>
   <tr><td>Prompt injection from document content [13]</td><td>High</td><td>Medium</td><td>Retrieved text is treated as data; tools are dispatched from the plan and never from text; approval gate on anything released.</td></tr>
-  <tr><td>Synthetic corpus flatters the system</td><td>Medium</td><td>Medium</td><td>Acknowledged as the principal limitation; a pilot on a real document set is the next phase and the main item for final evaluation.</td></tr>
+  <tr><td>Synthetic corpus flatters the system</td><td>Medium</td><td>Medium</td><td>Acknowledged as the principal limitation. A pilot on a real document set heads the future work in Section 9.2.</td></tr>
   <tr><td>Correct behaviour is misread as failure by a reviewer</td><td>Low</td><td>Medium</td><td><b>Observed in review.</b> A tool that declined its inputs was drawn in red like a crash. Refusals are now visually distinct from failures, and a correct refusal is scored as a correct outcome in the suites.</td></tr>
   </tbody>
 </table>
 
-<h2>6.3 Review Feedback and Resulting Changes</h2>
-<p>The system has been demonstrated to reviewers twice during this phase. Three pieces of feedback changed the product instead of the report. Each was a real defect the team had not noticed.</p>
+<h2>7.3 Review Feedback and Resulting Changes</h2>
+<p>The system was demonstrated to reviewers twice during development. Three pieces of feedback changed the product instead of the report. Each was a real defect the team had not noticed.</p>
 <table class="nosplit">
   <thead>
   <tr><th style="width:38%">Feedback</th><th>Change made</th></tr>
@@ -717,12 +750,12 @@
   <tr><td>A failing evaluation case gave no way to see what had failed or why.</td><td>Failing cases now expand in the dashboard to show the prompt, the expectation and the observed value, joined to the gold-set dataset.</td></tr>
   </tbody>
 </table>
-<p>Feedback from practising inspection engineers has not been gathered yet. It is the most valuable validation still missing, and Section 7.3 lists it first.</p>
+<p>Feedback from practising inspection engineers was not gathered within the project. It is the most valuable validation still missing, and it heads the future work in Section 9.2.</p>
 
 <!-- ======================= 7 ======================= -->
-<h1>7. PROGRESS SUMMARY</h1>
-<h2>7.1 Built and Working</h2>
-<p>Every item below is implemented, covered by tests and demonstrable on the running system. None of it is partial or planned.</p>
+<h1>8. PROJECT OUTCOMES AND CONTRIBUTIONS</h1>
+<h2>8.1 What Was Delivered</h2>
+<p>Every item below is implemented, covered by tests and demonstrable on the running system.</p>
 <ul>
   <li>Ingestion of scanned and native PDFs, images, spreadsheets and CSV, with OCR preprocessing selected by measurement and confidence-gated vision escalation.</li>
   <li>Hybrid dense and sparse retrieval with clearance and department filtering applied inside both query paths.</li>
@@ -735,7 +768,7 @@
   <li>The project published with full history, documentation and an MIT licence.</li>
 </ul>
 
-<h2>7.2 Member Contributions</h2>
+<h2>8.2 Member Contributions</h2>
 <p class="note">The split below reflects primary ownership. Both members reviewed each other's work, and integration was done jointly.</p>
 <table>
   <thead>
@@ -750,41 +783,55 @@
       <br><br>Built the evaluation harness and its four suites with asserted thresholds, the in-application dashboard, and the diagnosis that traced a 44.7% word error rate to token segmentation and brought it to 18.98%.
       <br><br>Built the entire web client: chat, trace timeline, evidence map, document viewer with citation highlighting, approvals and evaluation views, and the design system behind them.
       <br><br>Owned continuous integration, the test suite and the published repository.</td>
-      <td>Sections 2.1&ndash;2.4, 3, 4, 5.1&ndash;5.4, 6.2</td></tr>
+      <td>Sections 3.1&ndash;3.4, 4, 5, 6.1&ndash;6.4, 7.2</td></tr>
   <tr class="long"><td><b>Saamarthya Raj</b><br>(E23CSEU2362)</td>
       <td>Ingestion and document reading: extractors for PDF, image, spreadsheet and CSV sources, the OCR preprocessing study that settled the CLAHE decision, drawing tiling, and chunking with page geometry retained.
       <br><br>Hybrid retrieval and indexing, including the vector store integration and the clearance predicates applied inside both query paths.
       <br><br>The security and governance model: roles, permissions, clearance, the request policy gate, the hash-chained audit log, the two-person approval gate and the no-network sandbox image.
       <br><br>Synthetic corpus generation with exact OCR ground truth, and the document and governance schema with its migrations.</td>
-      <td>Sections 2.5&ndash;2.6, 3, 5.2, 6.1</td></tr>
+      <td>Sections 3.5&ndash;3.6, 4, 6.2, 7.1</td></tr>
   <tr><td><b>Joint</b></td>
-      <td>System design and the five diagrams in Section 2; the three defects in Section 5.4, each found by one member and fixed in pair; test strategy and the risk register; this report.</td>
-      <td>Sections 2, 5.4, 6, 7</td></tr>
+      <td>System design and the five diagrams in Section 3; the three defects in Section 6.4, each found by one member and fixed in pair; test strategy and the risk register; this report.</td>
+      <td>Sections 3, 6.4, 7, 8</td></tr>
   </tbody>
 </table>
 
-<h2>7.3 What the Final Evaluation Adds</h2>
-<p>The workbench presented at the final evaluation will be the workbench described in this report. No feature in Section 7.1 is pending, and nothing below is needed to make the system work. The remaining effort is evidence and packaging: putting the system in front of documents and readers it has not seen, and finishing the installer that proves the sovereignty claim on a machine with no route out.</p>
+<h1>9. LIMITATIONS AND FUTURE SCOPE</h1>
+<h2>9.1 Limitations</h2>
+<ul>
+  <li>Every result in Section 6 was measured on a synthetic corpus, generated from known text so that exact OCR ground truth was possible. The figures show that the pipeline works; they do not yet show how it behaves on a real plant's archive.</li>
+  <li>No practising inspection engineer has used the system. Whether its evidence is convincing to the people it is built for is still untested.</li>
+  <li>A full agentic answer takes minutes on a single laptop, with a 95th percentile of 4&nbsp;minutes 42&nbsp;seconds, almost all of it local generation.</li>
+  <li>Figure verification is literal by design, so a number that is correctly paraphrased rather than quoted is reported as not found. That errs on the safe side, but it is still an error.</li>
+  <li>The system checks that a figure appears in a cited document. It cannot check that the document itself is correct or current.</li>
+  <li>Drawings are read at the level of their text regions. Symbols and the connections between them are not interpreted.</li>
+  <li>The offline installation bundle builds, but it has not been installed on a machine that has never had network access.</li>
+</ul>
+
+<h2>9.2 Future Scope</h2>
+<p>The work below would take the workbench from a validated prototype to something a plant could run. It is ordered by how directly each item tests the project's central claim, which is that a locally run system can give engineers answers they are able to check.</p>
 <table>
   <thead>
-  <tr><th style="width:28%">Work</th><th style="width:19%">Kind</th><th>Why it is worth doing</th></tr>
+  <tr><th style="width:26%">Direction</th><th style="width:14%">Horizon</th><th>What it involves and why it matters</th></tr>
   </thead>
   <tbody>
-  <tr><td>Pilot on a real plant document set</td><td>Validation</td><td>Every number in Section 5 was measured on a synthetic corpus. Running the same suites against real documents is the one result that would tell the team something it does not already know.</td></tr>
-  <tr><td>Feedback from practising inspection engineers</td><td>Validation</td><td>Whether the evidence is convincing can only be judged by someone who already knows what the answer should be. Arranging a session is the team's first priority for the remaining period.</td></tr>
-  <tr><td>Finish the offline installation bundle</td><td>Packaging</td><td>The bundle builds and carries the container images, wheels and OCR models. It has not yet been installed on a machine that has never had network access, which is the only test that settles the claim.</td></tr>
-  <tr><td>Symbol-level reading of P&amp;ID drawings</td><td>Extension</td><td>Text regions on drawings are read today. Symbols and their connectivity are not, and that is a separate problem rather than an unfinished part of this one.</td></tr>
-  <tr><td>Reranker tuning</td><td>Refinement</td><td>Recall is already 1.00 at ten, so the available gain is in ranking, where nDCG is 0.805. The system is usable without it.</td></tr>
-  <tr><td>Latency reduction</td><td>Refinement</td><td>A 4m42s 95th percentile is acceptable for work that otherwise means searching scanned reports by hand, but it is the figure reviewers ask about most.</td></tr>
+  <tr><td>Pilot on a real plant document set</td><td>Near term</td><td>Run the existing four suites against a real archive with its own gold questions. It is the one experiment that would tell the team something the synthetic corpus cannot.</td></tr>
+  <tr><td>Study with inspection engineers</td><td>Near term</td><td>Structured sessions in which engineers answer real questions with and without the workbench, recording time taken, accuracy, and how often they opened a citation to check it.</td></tr>
+  <tr><td>Verified offline installation</td><td>Near term</td><td>Install the bundle on a machine that has never had a network connection and confirm nothing in it reaches for the internet on first run. Only that test fully settles the sovereignty claim.</td></tr>
+  <tr><td>Faster local inference</td><td>Medium term</td><td>Speculative decoding, a smaller planner model and caching of repeated retrieval steps, aimed at bringing a typical answer under a minute on the same hardware.</td></tr>
+  <tr><td>Longitudinal reasoning</td><td>Medium term</td><td>Read a measurement location's full thickness history instead of two readings, fit the trend, and flag a reading that breaks it, which is closer to how an inspector actually judges a vessel.</td></tr>
+  <tr><td>Symbol-level P&amp;ID understanding</td><td>Medium term</td><td>Detect valves, instruments and lines on a drawing and build their connectivity, so a question such as &ldquo;what isolates this vessel&rdquo; can be answered from the drawing itself.</td></tr>
+  <tr><td>Multilingual corpora</td><td>Long term</td><td>Sites keep records in more than one language. Retrieval and answers across languages, with citations still resolving to the original text.</td></tr>
+  <tr><td>Transfer to other constrained domains</td><td>Long term</td><td>Hospital records, legal discovery and defence documentation share the same constraints: a sensitive corpus, answers that must be checkable, and access that varies by reader. The architecture carries over with the corpus and the tools changed.</td></tr>
   </tbody>
 </table>
 
-<h1>8. CONCLUSION</h1>
-<p>At Milestone 1 this project was a proposal with a prototype behind it. It is now a working system of 526 tests, four evaluation suites holding asserted thresholds, and a design set out here in five diagrams. The results the project cares most about sit at their best possible values: every answerable question in the suite was answered, every unanswerable one was refused, and no citation survived that pointed at a passage the system had never retrieved. The three defects that did most to shape the final design were all found by running the system end to end, not by reading it.</p>
-<p>The construction is finished, and the system in this report is the one the team will present at the final evaluation. What that evaluation adds is evidence from outside the team: a real document set, and engineers who already know what the answers ought to be. The project is instrumented to measure that the same way it measured everything else here.</p>
+<h1>10. CONCLUSION</h1>
+<p>This project set out to answer a practical question: whether a retrieval system could run wholly on local models and still give engineers answers they can check. The completed workbench does both. It keeps every document and every model call on the machine, and it puts most of its design effort into trust. Every claim resolves to a passage, every measurement is checked against the text it cites, a calculated figure is labelled as calculated, a question the corpus cannot support is refused, and a calculation whose inputs contradict the documents is declined and corrected before it runs.</p>
+<p>The measurements support it. Every answerable question in the grounding suite was answered and every unanswerable one refused, retrieval found every gold passage within ten results, and 526 tests hold that behaviour in place. The three defects that did most to shape the final design were all found by running the system end to end, which is the strongest case for building a system to be measured in the first place. The next step is the one internal testing cannot stand in for: running the workbench on a real plant's documents, alongside the engineers who already know what the answers should be.</p>
 
 <!-- ======================= REFERENCES ======================= -->
-<h1 class="pb">REFERENCES</h1>
+<h1>REFERENCES</h1>
 <div class="refs">
 <p>[1] P. Lewis et al., &ldquo;Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,&rdquo; in <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2020. <a href="https://arxiv.org/abs/2005.11401">https://arxiv.org/abs/2005.11401</a></p>
 <p>[2] Y. Gao et al., &ldquo;Retrieval-Augmented Generation for Large Language Models: A Survey,&rdquo; arXiv:2312.10997, 2023. <a href="https://arxiv.org/abs/2312.10997">https://arxiv.org/abs/2312.10997</a></p>
