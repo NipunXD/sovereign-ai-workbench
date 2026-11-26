@@ -694,10 +694,10 @@
   <tr><td>Word error rate</td><td class="num">18.98%</td><td>tracked</td></tr>
   <tr><td>&mdash; of which spacing errors</td><td class="num">12.66 pts</td><td>tracked</td></tr>
   <tr><td>Mean OCR confidence</td><td class="num">0.947</td><td>tracked</td></tr>
-  <tr><td rowspan="4"><b>Router</b><br>24 cases</td><td>Requests reaching a capable model</td><td class="num">1.00</td><td>&ge; 0.85</td><td rowspan="4">A fifth of requests are decided by rule alone. An image has never reached a model that cannot see one.</td></tr>
+  <tr><td rowspan="4"><b>Router</b><br>24 cases</td><td>Requests reaching a capable model</td><td class="num">1.00</td><td>&ge; 0.85</td><td rowspan="4">Fixed rules settle 20.8% of requests and lexical scoring 70.8%; only 8.3% needed the classifier model. An image has never reached a model that cannot see one.</td></tr>
   <tr><td>Vision capability rate</td><td class="num">1.00</td><td>&ge; 1.00</td></tr>
   <tr><td>Fast-path p95</td><td class="num">0.55 ms</td><td>&le; 25 ms</td></tr>
-  <tr><td>Decided without a model</td><td class="num">20.8%</td><td>tracked</td></tr>
+  <tr><td>Decided without a model</td><td class="num">91.7%</td><td>tracked</td></tr>
   </tbody>
 </table>
 <p>End-to-end answer latency on the development laptop has a 95th percentile of 4&nbsp;minutes 42&nbsp;seconds for a full agentic run with tool calls. Local generation accounts for nearly all of it; retrieval and validation together contribute milliseconds. It is also the number most sensitive to hardware.</p>

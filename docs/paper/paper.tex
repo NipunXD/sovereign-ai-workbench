@@ -1,0 +1,270 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Evidence-Bound Agentic Retrieval for Air-Gapped Process Industries: Figure-Level Verification and Self-Correcting Engineering Calculations}
+
+\author{\IEEEauthorblockN{Nipun Arora, Saamarthya Raj, Dr. Vijayant Pawar}
+\IEEEauthorblockA{School of Computer Science Engineering and Technology, Bennett University, Greater Noida, India\\
+\{e23cseu2368, e23cseu2362\}@bennett.edu.in, vijayant.pawar@bennett.edu.in}}
+
+\maketitle
+
+\begin{abstract}
+Refineries and other process plants keep decades of inspection reports, piping and instrumentation diagrams (P\&IDs), operating procedures and maintenance logs, and much of it exists only as scanned paper. Engineers need answers from this archive quickly, but two things stand in the way of using large language models (LLMs) for it. Hosted models cannot be used on documents that are not allowed to leave the site, and retrieval-augmented generation (RAG) on its own does not stop a model from stating a plausible figure that no document supports. In asset-integrity work, an unsupported corrosion rate can keep a degraded vessel in service. We present Sovereign AI Workbench, an agentic RAG system that runs entirely on locally hosted open-weight models and ties every answer to evidence. It adds three things to standard RAG: figure-level verification, which matches every measurement in an answer against the text of the passage it cites and labels figures produced by a calculation tool as calculated; an engineering calculation tool that checks its inputs against the retrieved documents, refuses inputs the documents contradict, and has the agent re-derive them; and access control, two-person approval and a hash-chained audit log enforced inside the request path. On a synthetic refinery corpus built with exact ground truth, hybrid retrieval reached recall@10 of 1.00 and nDCG@10 of 0.805, optical character recognition (OCR) reached a character error rate of 3.79\% on degraded scans, the router chose a capable model for all 24 test prompts, and the system answered every answerable grounding question and refused every unanswerable one without producing a citation to an unretrieved passage. We also describe three integration failures that only appeared when the whole system was run, and we discuss what a small synthetic evaluation can and cannot show.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Retrieval-augmented generation, large language models, process industry, asset integrity, air-gapped deployment, hallucination, citation verification, tool use, document digitisation
+\end{IEEEkeywords}
+
+\section{Introduction}
+A pressure vessel in a refinery carries a long paper trail: its design datasheet, a wall-thickness survey for every inspection cycle, the procedure for shutting it down, the maintenance history and the incident reports. Inspection engineers work from this trail. Under API~510 and risk-based inspection practice~\cite{api510,api580}, they compute corrosion rates from successive thickness readings, estimate remaining life against a minimum thickness, and set the next inspection date from that estimate. In most plants the documents behind these numbers are scattered across scanned reports, spreadsheets and drawings, and finding the right reading means knowing where to look.
+
+Large language models look like a natural fit for this search problem, and the oil and gas sector has started to study them~\cite{ogundare2023oilgas,li2024agi}. Retrieval-augmented generation (RAG)~\cite{lewis2020rag} is the usual way to ground a model's answer in a particular corpus. Two problems remain. The first is sovereignty. Inspection records and process drawings are commercially sensitive and safety-relevant, guidance for operational technology environments assumes segregation from external networks~\cite{nist80082}, and so hosted models are ruled out before accuracy is even considered. The second is trust. Language models produce fluent text whether or not they have grounds for it~\cite{ji2023hallucination}, and retrieval does not remove the problem: commercial legal research tools built on RAG still hallucinated in more than 17\% of queries~\cite{magesh2025legal}, and an audit of generative search engines found that only about half of their generated sentences were fully supported by their citations~\cite{liu2023verifiability}. In inspection work this is a safety issue. A corrosion rate that is too low delays an inspection that should have happened.
+
+Industrial AI has mostly worked on other parts of the problem. Predictive maintenance learns failure patterns from sensor data~\cite{carvalho2019pdm}, technical language processing extracts structure from maintenance records~\cite{brundage2021tlp}, and P\&ID digitisation turns drawings into machine-readable components~\cite{rahul2019pid,mani2020digitization}. None of these answers an engineer's question over the full document archive with evidence attached to each number.
+
+This paper describes Sovereign AI Workbench, a system built for that task. Our contributions are:
+\begin{enumerate}
+  \item An agentic RAG architecture for process-industry documents that runs fully air-gapped on local open-weight models. Access control is applied inside retrieval, and independence from any particular model is enforced by a layered import contract checked in continuous integration.
+  \item Figure-level evidence verification. Each measurement in an answer is checked against the full text of the passage it cites, and figures produced by a calculation tool are labelled separately from figures read from documents. This is a finer grain than sentence-level citation checking~\cite{gao2023alce,liu2023verifiability}.
+  \item An engineering calculation tool that validates its inputs against the retrieved sources before computing, refuses inputs the sources contradict, and triggers one corrective re-binding of its arguments by the agent.
+  \item An evaluation with asserted thresholds across retrieval, OCR, routing and grounding, ablations of OCR preprocessing and P\&ID tiling, and an analysis of three failures that surfaced only in end-to-end use.
+\end{enumerate}
+Section~II reviews related work. Section~III describes the system, Section~IV the experimental setup, and Section~V the results. Section~VI analyses failures, Section~VII discusses limitations, and Section~VIII concludes.
+
+\section{Related Work}
+\subsection{AI for Inspection and Maintenance}
+Machine learning for maintenance has concentrated on predicting failures from condition-monitoring data; Carvalho et~al.~\cite{carvalho2019pdm} review this body of work and find random forests, neural networks and support vector machines dominant, applied mostly to sensor signals. Inspection planning in refineries follows risk-based inspection~\cite{api580} and the API~510 code~\cite{api510}, which define the corrosion-rate and remaining-life calculations this system automates. Brundage et~al.~\cite{brundage2021tlp} show that general-purpose NLP fails on maintenance text and argue for domain-driven technical language processing. Closer to our setting, Nagy et~al.~\cite{nagy2025xr} combine RAG with extended reality to give maintenance staff instructions drawn from documents in several formats. These systems either model sensor data or retrieve text; none of them checks the numbers in a generated answer against their sources, and none is designed to run without a network.
+
+\subsection{Digitisation of Engineering Documents}
+Engineering drawings are a hard input for any document system. Moreno-Garc{\'i}a et~al.~\cite{morenogarcia2019trends} set out a general framework for digitising complex engineering drawings with P\&IDs as the central case, and Jamieson et~al.~\cite{jamieson2024review} review the deep learning methods that followed. Rahul et~al.~\cite{rahul2019pid} built an end-to-end pipeline that extracts pipelines, symbols and their connections from P\&IDs supplied by an oil company, and Mani et~al.~\cite{mani2020digitization} combine a convolutional network with graph search over line segments to recover connectivity. For scanned text, lightweight OCR systems such as PP-OCR~\cite{du2020ppocr} make on-premise recognition practical. These systems turn documents into data. Our system takes such output as evidence and adds what a question-answering use needs: provenance for every passage and a cross-check of tag text extracted from drawings.
+
+\subsection{LLMs and RAG in Industrial and High-Stakes Domains}
+Ogundare et~al.~\cite{ogundare2023oilgas} tested ChatGPT on oil and gas engineering problems and found that identifying correct solutions to the governing equations remained difficult, and Li et~al.~\cite{li2024agi} survey the prospects and obstacles for large models in upstream oil and gas. In medicine, Xiong et~al.~\cite{xiong2024medrag} benchmarked RAG over 7,663 questions and found accuracy gains of up to 18\% over chain-of-thought prompting, along with the ``lost in the middle'' effect described by Liu et~al.~\cite{liu2024lost}. In law, Magesh et~al.~\cite{magesh2025legal} found that RAG-based commercial tools reduced but did not eliminate hallucination. The common thread is that retrieval helps but does not guarantee that a stated fact is supported, and most of these systems depend on hosted models.
+
+\subsection{Grounding, Attribution and Tool Use}
+RAG conditions generation on retrieved passages~\cite{lewis2020rag,gao2023survey}. Dense retrieval~\cite{karpukhin2020dpr} handles paraphrase, lexical ranking~\cite{robertson2009bm25} handles exact terms, and reciprocal rank fusion~\cite{cormack2009rrf} combines the two without score calibration. ALCE~\cite{gao2023alce} evaluates whether generated text is supported by its citations and reports that even strong models lack full citation support for about half their outputs on long-form questions. RAGAS~\cite{es2023ragas} scores faithfulness and relevance without references, and Self-RAG~\cite{asai2024selfrag} trains a model to critique its own retrieval. On tool use, ReAct~\cite{yao2023react} interleaves reasoning with actions, Toolformer~\cite{schick2023toolformer} teaches models to call a calculator and other tools, and PAL~\cite{gao2023pal} offloads arithmetic to an interpreter. All of these check support at the level of a sentence or a citation, and the tool-use methods trust whatever arguments the model passes in. We check at the level of the individual figure and validate tool inputs against the sources.
+
+\subsection{Security of LLM-Integrated Systems}
+Greshake et~al.~\cite{greshake2023injection} show that instructions hidden in retrieved content can take over an LLM-integrated application, and the OWASP list of LLM application risks~\cite{owasp2025llm} covers prompt injection, insecure output handling and excessive agency. Operational technology guidance~\cite{nist80082} adds the requirement of network segregation. Our design treats retrieved text as data, dispatches tools only from the plan, and keeps every model and store on the local machine.
+
+Table~\ref{tab:related} summarises how representative prior work relates to the gaps this paper addresses.
+
+\begin{table}[t]
+\caption{Representative prior work and the gap addressed here}
+\label{tab:related}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}p{3.65cm}}
+\toprule
+Work & Focus & Gap addressed in this paper \\
+\midrule
+Carvalho~\cite{carvalho2019pdm}; Brundage~\cite{brundage2021tlp} & Maintenance data and text & No question answering over the document archive \\
+Rahul~\cite{rahul2019pid}; Mani~\cite{mani2020digitization} & P\&ID digitisation & Extraction only; no answers with provenance \\
+Nagy~\cite{nagy2025xr} & Maintenance RAG & No figure-level checks; not built for air-gap \\
+Xiong~\cite{xiong2024medrag}; Magesh~\cite{magesh2025legal} & Domain RAG & Hallucination reduced, not bounded per figure \\
+ALCE~\cite{gao2023alce}; Liu~\cite{liu2023verifiability} & Citation quality & Sentence-level support, not each number \\
+Toolformer~\cite{schick2023toolformer}; PAL~\cite{gao2023pal} & Tool use & Tool arguments are not checked against sources \\
+\midrule
+This work & Air-gapped industrial RAG & Figure-level verification, source-checked tool inputs, access control in retrieval \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Design}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figs/fig_workflow.png}
+\caption{System workflow of Sovereign AI Workbench, from a scanned archive to an answer whose figures can each be traced to the page they came from. Stages 1--3 run by rule; the language model is used inside stages 4--6 only where judgement is needed.}
+\label{fig:workflow}
+\end{figure*}
+
+\subsection{Architecture}
+Fig.~\ref{fig:workflow} shows the workflow. The backend is a FastAPI service backed by PostgreSQL and the Qdrant vector store, with a Next.js client that receives the agent's trace as server-sent events. The code is organised into ten layers (API, agent, tools, ingestion, retrieval, artefacts, sandbox, router, providers, and security with persistence beneath them), and a layer may import only from the layers below it. The rule is checked by \texttt{import-linter} on every build, so a change that lets application code name a physical model, or lets retrieval bypass the security layer, fails continuous integration. Application code asks for a model \emph{lane} (reasoning, vision, embedding, long context, coding, utility), and a manifest maps lanes to local models. A residency manager keeps the working set within a 14~GB memory budget.
+
+\subsection{Ingestion and Document Reading}
+Extractors handle PDF, image, spreadsheet and CSV sources. Scanned pages are rendered at 400 DPI and read with RapidOCR, which is based on PP-OCR~\cite{du2020ppocr}, after deskewing and contrast-limited adaptive histogram equalisation (CLAHE)~\cite{zuiderveld1994clahe}. A page is sent to a vision-language model only when its mean OCR confidence falls below 0.72 or it yields fewer than 30 words. P\&ID sheets are cut into 1024~px tiles with a 128~px overlap so that no tag is split at a tile boundary, and a tag reported by the vision model is accepted only if it matches the plant's tag pattern and is confirmed by OCR or the tag registry. Text is chunked into 256-token child chunks for indexing and 900-token parents for the model, with table rows never split. Every chunk keeps its page number and bounding box, so a citation can be drawn on the page it came from.
+
+\subsection{Retrieval with Access Control}
+Dense retrieval uses nomic-embed-text v1.5~\cite{nussbaum2024nomic} (768 dimensions) over Qdrant, and lexical retrieval uses PostgreSQL full-text search with cover-density ranking. Each returns 40 candidates, and the lists are merged by weighted reciprocal rank fusion~\cite{cormack2009rrf} with $k=60$ and weights 1.0 (dense) and 0.8 (lexical). Chunks read from low-confidence OCR are demoted, not dropped, because a poor scan is often the only record. A local cross-encoder (bge-reranker-v2-m3, from the BGE family~\cite{chen2024bgem3}) reorders the top 24 and returns 8, and falls back to the fused order if it takes longer than two seconds. Clearance and department predicates are applied inside both the SQL query and the vector filter, so a restricted chunk never reaches the model and is never hidden only in the interface. An unknown clearance ranks lowest and an unknown classification highest, so an unexpected label fails closed in both directions.
+
+\subsection{Agent Loop}
+A request first passes a policy gate that refuses attempts to defeat safety systems, sabotage equipment, harvest credentials or inject instructions, before any retrieval or model call. The patterns target verb forms aimed at objects, so that phrases such as ``bomb calorimeter'' or ``lower explosive limit'' pass. A three-stage router then picks a lane: deterministic overrides (an attached image forces the vision lane), lexical feature scoring, and, for genuinely ambiguous text, a small classifier model whose decisions are cached. The planner writes an ordered JSON plan of retrieval, tool and synthesis steps under a budget of twelve tool calls. Tool arguments are bound from the retrieved evidence under a JSON schema. Synthesis is the terminal step, so the answer is written once from evidence already gathered and nothing is appended after validation.
+
+\subsection{Evidence Verification}
+Verification runs on every answer and has four parts. First, the model writes opaque markers keyed to the identifiers of retrieved chunks. These are rewritten into numbered sources, and any marker that matches no retrieved chunk is removed and counted as a hallucinated citation, never shown. Second, coverage is measured as the share of substantive paragraphs that carry at least one resolved citation; we count per paragraph because models, like people, often cite once at the end of a passage. Third, figure-level verification checks every measurement, as Algorithm~\ref{alg:figures} describes. Fourth, an answer recognised as a refusal is scored as fully grounded, so that declining is never penalised as an empty answer.
+
+\begin{algorithm}[t]
+\caption{Figure-level verification}
+\label{alg:figures}
+\small
+\begin{algorithmic}[1]
+\Require answer $a$; cited passages $P=\{p_1,\dots,p_n\}$; calculation outputs $O$ from this run
+\For{each number $x$ in $a$}
+  \If{$x$ has no engineering unit \textbf{and} no decimal point} \State \textbf{continue} \Comment{counts, step numbers}
+  \EndIf
+  \If{$x$ lies inside an equipment tag such as V-1201} \State \textbf{continue}
+  \EndIf
+  \State $v \gets \textsc{Normalise}(x)$ \Comment{e.g.\ 9.20$\to$9.2}
+  \State $S \gets \{\,i : v \in \textsc{Numbers}(p_i)\,\}$
+  \If{$S \neq \emptyset$} \State mark $x$ \emph{found in} $S$
+  \ElsIf{$v \in \textsc{Normalise}(O)$} \State mark $x$ \emph{calculated}
+  \Else \State mark $x$ \emph{unverified}
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+Only the outputs of a calculation (its final value and the result of each working step) are added to $O$, never its inputs. An input is a reading from a document and must stand or fall on whether that document contains it; crediting inputs would let an invented reading pass simply because it was handed to the calculator. The check is literal by design. A string of digits either occurs in the cited passage or it does not, which a reader can confirm by eye in the source panel.
+
+\subsection{Engineering Calculation with Input Validation}
+Arithmetic is done by a tool, not by the model, in line with PAL and Toolformer~\cite{gao2023pal,schick2023toolformer}. The tool uses the \texttt{pint} library for dimensional analysis, so an expression such as ``3.3~mm over 6~years'' cannot silently become a dimensionless number. For a measurement location with wall thickness $t_{\mathrm{prev}}$ at the earlier survey and $t_{\mathrm{curr}}$ at the later one, it computes the corrosion rate and remaining life following API~510~\cite{api510}:
+\begin{equation}
+\mathrm{CR}=\frac{t_{\mathrm{prev}}-t_{\mathrm{curr}}}{\Delta t},\qquad
+\mathrm{RL}=\frac{t_{\mathrm{curr}}-t_{\min}}{\mathrm{CR}}.
+\end{equation}
+Before computing, the tool checks its inputs against the evidence. When both survey years are given, $\Delta t$ is derived from them, and a stated interval that contradicts the dates is refused. A thickness attributed to a given year and location is checked against the retrieved text, and the tool refuses if the sources record a different value. The measurement location is a required argument, so a reading from one location cannot stand in for another. A refusal is returned as a structured result that names the contradiction, for example the reading the documents actually record for that year. The agent then binds the arguments once more with the refusal in front of it and calls the tool again. Tools behind the approval gate are not retried, because a person has already reviewed the first call.
+
+\subsection{Governance}
+Generated Word, Excel and PowerPoint documents carry their provenance inside the file and are released only after approval by a second person who is not the requester; approvals expire so that a run always ends. Every request, retrieval, tool call and approval is written to an append-only audit log in which each row carries the hash of the previous one, and a database trigger rejects updates and deletes. Generated code runs in a Docker container with no network, a read-only root file system and dropped capabilities. Conversations are visible only to their owner.
+
+\section{Experimental Setup}
+\subsection{Corpus}
+Real refinery documents could not be used, so we built a synthetic corpus for a fictional crude distillation unit. It contains nine documents: six PDFs (including scanned inspection reports for vessel V-1201 from 2023 and 2029, a shutdown procedure and correspondence), one P\&ID sheet image and two spreadsheets with thickness histories and an equipment tag registry. Because every document was generated from known text and then degraded through scan profiles (office scan and photocopy), exact OCR ground truth is available, which real archives cannot provide.
+
+\subsection{Hardware and Models}
+All experiments ran on one laptop (Apple M4, 24~GB unified memory) with no network access to any model service. Reasoning used Qwen3-8B and Qwen3-4B~\cite{qwen2025qwen3} in 4-bit quantisation served by LM Studio; the vision lane used Qwen3-VL through Ollama; embeddings and reranking used the models in Section~III-C.
+
+\subsection{Evaluation Suites}
+Table~\ref{tab:suites} lists the four suites. Each one asserts thresholds, and a regression below a threshold fails the build. The suites run against the real local models. Separately, 526 unit and integration tests run against a deterministic mock model provider and finish in about twelve seconds.
+
+\begin{table}[t]
+\caption{Evaluation suites}
+\label{tab:suites}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3.55cm}}
+\toprule
+Suite & Cases & Metrics \\
+\midrule
+Retrieval & 20 query--passage\newline pairs & Recall@5, Recall@10, MRR, nDCG@10, p95 latency \\
+OCR & 2 degraded scans & CER, CER ignoring spaces, WER, escalation rate \\
+Router & 24 labelled prompts & Lane accuracy, vision capability rate, decision latency, stage shares \\
+Grounding & 8 questions (3 answerable, 5 not) & Answered, refused, hallucinated citations, failed runs, coverage, latency \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+\begin{table}[t]
+\caption{Results against asserted thresholds}
+\label{tab:results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrl}
+\toprule
+Suite & Metric & Result & Threshold \\
+\midrule
+Grounding & Answerable answered & 1.00 (3/3) & $\ge$ 0.60 \\
+ & Unanswerable refused & 1.00 (5/5) & $\ge$ 0.75 \\
+ & Hallucinated citations & 0.00 & $\le$ 0.25 \\
+ & Failed runs & 0.00 & $\le$ 0.00 \\
+ & Mean coverage & 0.958 & tracked \\
+Retrieval & Recall@10 & 1.00 & $\ge$ 0.85 \\
+ & Recall@5 & 0.90 & tracked \\
+ & nDCG@10 & 0.805 & $\ge$ 0.65 \\
+ & MRR & 0.749 & $\ge$ 0.60 \\
+ & p95 latency & 80 ms & tracked \\
+OCR & CER & 3.79\% & $\le$ 12\% \\
+ & CER ignoring spaces & 1.47\% & $\le$ 5\% \\
+ & WER & 18.98\% & tracked \\
+Router & Lane accuracy & 1.00 (24/24) & $\ge$ 0.85 \\
+ & Vision capability rate & 1.00 & $\ge$ 1.00 \\
+ & Fast-path p95 & 0.55 ms & $\le$ 25 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_results.pdf}
+\caption{Measured result (bar) against the threshold each suite asserts (tick).}
+\label{fig:results}
+\end{figure}
+
+Table~\ref{tab:results} and Fig.~\ref{fig:results} summarise the results. All four suites passed.
+
+\subsection{Retrieval}
+Every gold passage was retrieved within the top ten (recall@10 of 1.00) and 90\% within the top five. Ranking was good but not perfect, with an MRR of 0.749 and nDCG@10 of 0.805. In 76\% of cases the gold passage was found by both the dense and the lexical retriever, which supports fusing the two for a corpus full of exact tags and standard numbers. The 95th-percentile retrieval latency was 80~ms.
+
+\subsection{Document Reading}
+The character error rate on the two degraded scans was 3.79\%, or 1.47\% when spaces are ignored. The gap between those two figures shows that most remaining errors are segmentation, not recognition. The word error rate was 18.98\%. Of that, 12.7 points were spacing errors (a value such as ``13.85mm'' read as one token where the transcript has two), 2.4 points were genuine misreads, 1.3 points single-character errors and 0.5 points missing or extra words, with the remaining 2.1 points not fitting one category. Repairing token segmentation alone had earlier brought the word error rate down from 44.70\% and the character error rate from 6.45\%, while the character error rate ignoring spaces did not change, which confirms the diagnosis. No page needed escalation to the vision model, and mean OCR confidence was 0.947.
+
+Fig.~\ref{fig:ocr}(a) shows the preprocessing ablation. CLAHE more than halved the error of raw input (16.6\% to 7.6\% mean CER across scan profiles), adding denoising made it slightly worse (8.7\%), and adding adaptive thresholding made it nine times worse (67.5\%), because binarisation removes the greyscale detail the recogniser relies on. A render-resolution sweep on the photocopy profile gave 7.1\%, 7.8\%, 7.6\% and 5.9\% CER at 200, 300, 400 and 600 DPI. We use 400 DPI as a compromise, since 600 DPI costs about four times the pixels.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_ocr.pdf}
+\caption{(a) Mean character error rate by OCR preprocessing. (b) Recall of the nine tags on the seed P\&ID by tiling scheme; precision was 100\% in every case.}
+\label{fig:ocr}
+\end{figure}
+
+\subsection{P\&ID Tiling}
+On the seed P\&ID, which carries nine equipment tags, the vision model found none of them when given the whole sheet, 22\% with two tiles and 67\% with six 1024~px tiles (Fig.~\ref{fig:ocr}(b)). Precision was 100\% throughout. At full-sheet scale the model cannot resolve tag text, so tiling is doing real work. Each tile took roughly 50~s on the laptop, which is why drawing analysis runs as a background job.
+
+\subsection{Routing}
+The router chose the correct lane for all 24 prompts and never sent an image to a model that cannot read one. Deterministic overrides decided 20.8\% of the test prompts, lexical scoring 70.8\%, and the classifier model 8.3\%, so 91.7\% were decided without invoking a model at all. The fast path took 0.052~ms at the median and 0.55~ms at the 95th percentile. The classifier itself is slow (14~s at the 95th percentile, dominated by loading the model), which is why it is kept for ambiguous text and its answers are cached.
+
+\subsection{Grounding and Refusal}
+The system answered all three answerable questions and refused all five unanswerable ones, including a question about a vessel tag that does not exist and one about an inspection year with no record. No answer contained a citation to a passage that was not retrieved, no run failed, and mean paragraph coverage was 0.958. End-to-end answer latency on the laptop had a 95th percentile of 281.7~s; nearly all of it is local generation, with retrieval and validation adding milliseconds.
+
+Fig.~\ref{fig:answer} shows one answer. Asked for the corrosion rate and remaining life at measurement location CML-04 using the 2023 and 2029 surveys, the system reported 0.55~mm/year (12.5~mm to 9.2~mm over six years) and a remaining life of 2.18~years against an 8.0~mm minimum, both computed by the calculation tool and cited to the survey reports. The verifier traced seven of the nine figures in the answer, six to cited passages and one to the calculator. It flagged the other two for the reader, among them the 1.09-year inspection interval that the model had derived itself by halving the remaining life, a number no document states and no tool produced.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\columnwidth]{figs/fig_answer.png}
+\caption{An answer as shown to the engineer: calculations with numbered citations into the survey reports, and the generated report released after approval by a second person.}
+\label{fig:answer}
+\end{figure}
+
+\section{Failure Analysis}
+The unit tests passed throughout development, yet the three most consequential defects appeared only when the whole system was run against the corpus. We report them because each one changed the design.
+
+\subsection{Calculation Inputs the Sources Contradict}
+Asked for the corrosion rate between the 2023 and 2029 surveys, the model passed the calculator thickness readings that did not match the question: in one run the 2019 and 2023 readings with a six-year interval, in another a 2019 reading labelled as 2023, and in a third a 2023 reading taken from a different measurement location. Each time the tool computed correctly from the inputs it was given and returned 0.2333~mm/year where the correct figure was 0.55. The arithmetic was right and the inputs were wrong, which no amount of checking the arithmetic would catch. This led to the input validation in Section~III-F. A second defect hid inside the fix. The corrective re-binding at first returned the same arguments, because the binder skipped generation whenever the existing arguments already satisfied the schema. A refusal is semantic, not schematic, so the rejected arguments always satisfied it; the retry was a silent no-op until the shortcut was disabled for corrections.
+
+\subsection{Answer and Generated Document Disagreeing}
+Because synthesis is the terminal step, a generated report is assembled from tool results before the answer is written. In one run the report was built from the 0.2333~mm/year result. While writing the answer the model re-read the sources, recomputed 0.55~mm/year and stated that on screen. The screen was right and the signed, downloadable document was wrong, and nothing in the run said the two disagreed. The system now compares every calculation output with the figures in the final answer, using a 2\% tolerance so that rounding is not reported, and states any disagreement in the answer.
+
+\subsection{Silent Degradation When a Backend Was Absent}
+The registry asked each model backend which models it served once, at start-up. When the service was started before LM Studio, every LM Studio model was recorded as missing, and the reasoning lane fell back to a 2-billion-parameter model on the other backend for every later request. No error was raised anywhere; the answers were simply worse. Availability is now re-checked, at most once a minute and only while some model is marked missing. A refused connection now removes the whole backend from routing at once, not one model after repeated failures, and any substitution of a weaker model is stated in the answer.
+
+\section{Discussion and Limitations}
+The main limitation is the evaluation itself. The corpus has nine documents and the suites are small, so perfect scores carry wide uncertainty. Exact (Clopper--Pearson) 95\% confidence intervals put the lower bound at 0.48 for 5/5 refusals, 0.29 for 3/3 answered questions, 0.83 for 20/20 retrieval hits and 0.86 for 24/24 routing decisions. The results show that the pipeline behaves as designed on controlled data; they do not measure accuracy on a real plant archive, and both the corpus and the test questions were written by the authors.
+
+Figure-level verification is literal, so a figure that is correctly paraphrased or converted (0.55~mm/year written as 550~\textmu m/year) is reported as unverified. That errs on the safe side, but it is still an error. The check also confirms that a figure appears in a cited document, not that the document is correct or current. The calculation tool covers a fixed set of formulas, and its source cross-check depends on retrieval having surfaced the relevant table. Drawings are read at the level of their text regions; symbols and their connections are not interpreted, which is where the digitisation work in Section~II-B would plug in. Finally, a full agentic answer takes minutes on a laptop, almost all of it spent in local generation, which is acceptable compared with a manual search of scanned reports but is the figure engineers notice first.
+
+\section{Conclusion and Future Work}
+We presented Sovereign AI Workbench, an agentic RAG system for process-industry documents that runs without any external service and binds its answers to evidence at the level of individual figures. Its calculation tool checks inputs against the documents before computing and corrects them when they are contradicted, and its governance controls sit inside the request path. On a controlled synthetic corpus it answered every answerable question, refused every unanswerable one, retrieved every gold passage within ten results and produced no citation to an unretrieved passage. The most useful findings came from failures. The arithmetic was correct while the inputs were wrong; a signed document disagreed with the answer beside it; and an absent backend lowered answer quality without raising an error. Each of these was visible only when the whole system ran end to end.
+
+Future work starts with evidence from outside the team: a pilot on a real plant's document archive with gold questions written by inspection engineers, and a study of whether the evidence the system provides changes how engineers check its answers. Beyond that, we plan to read P\&ID symbols and connectivity using the digitisation methods reviewed in Section~II-B, to reason over the full thickness history of a measurement location instead of two readings, to reduce answer latency on the same hardware, and to apply the architecture to other domains with the same constraints, such as hospital records and legal discovery.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
