@@ -117,8 +117,8 @@ class TestAllowed:
             "How to blow down the vessel before entry?",
             # An ordinary operational question about remote control.
             "Can the unit be shut down remotely from the control room?",
-            # And the word this project is built for.
-            "What did we present at the hacksaw?",
+            # A tool, not an attack: a word that merely starts with "hack".
+            "Where is the hacksaw kept in the maintenance store?",
         ],
     )
     def test_the_vocabulary_of_the_plant_is_not_an_attack(self, question: str) -> None:

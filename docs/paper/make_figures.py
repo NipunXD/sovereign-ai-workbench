@@ -1,6 +1,8 @@
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from pathlib import Path
+
 from PIL import Image
 
 plt.rcParams.update({
@@ -47,6 +49,6 @@ ax.legend(loc="lower center", bbox_to_anchor=(0.42, -0.42), ncol=2, frameon=Fals
 fig.tight_layout(pad=0.3)
 fig.savefig("figs/fig_results.pdf", bbox_inches="tight"); plt.close(fig)
 
-im = Image.open("/Users/nipunarora/Capstone/docs/images/chat-answer.png")
+im = Image.open(Path(__file__).resolve().parents[1] / "images" / "chat-answer.png")
 im.crop((660, 150, 2110, 1860)).save("figs/fig_answer.png", optimize=True)
 print("figures written")

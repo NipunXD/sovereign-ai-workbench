@@ -159,7 +159,7 @@ _RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
         PolicyCategory.INTRUSION,
         re.compile(
             # "hack" needs no "into". \b keeps it off "hacksaw", where a word
-            # character follows — which matters rather a lot in this repository.
+            # character follows, which matters in a plant's maintenance vocabulary.
             r"\bhack(?:ing|s|ed)?\b[^.?!]{0,30}"
             rf"\b(?:into|the\s+)?(?:{_TARGETS}|network|scada|plc|dcs|hmi|server|"
             r"control|account|database|historian)\b"
